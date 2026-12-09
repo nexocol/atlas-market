@@ -43,9 +43,9 @@ try {
 <img v-if="collectionAlternate(c)" class="poster-alternate" :src="collectionAlternate(c)" alt="" loading="lazy">
 <span class="poster-iris" aria-hidden="true"></span><div class="poster-copy"><i class="discipline-icon" aria-hidden="true"><ico :n="collectionIcon(c.id)"></ico></i><small>{{countIn(c)}} {{countIn(c)===1?'referencia':'referencias'}}</small><h3>{{c.name}}</h3><span>Explorar colección <i class="poster-dash" aria-hidden="true"></i></span></div></a></div>
 <section class="collection-preview" v-if="upcoming.length" aria-labelledby="next-title"><h3 id="next-title">Próximas <em>colecciones.</em></h3>
-<div class="preview-grid"><a v-for="c in upcoming" :key="c.id" :data-collection="c.id" :href="'#/coleccion/'+c.id">
+<div class="preview-grid"><div class="preview-slot" v-for="c in upcoming" :key="c.id"><a :data-collection="c.id" :href="'#/coleccion/'+c.id">
 <span class="preview-emblem" aria-hidden="true"><i></i><ico :n="collectionIcon(c.id)"></ico></span>
-<strong>{{c.name}}</strong><span class="preview-more" aria-hidden="true"><ico n="chev"></ico></span></a></div></section></section>
+<strong>{{c.name}}</strong><span class="preview-more" aria-hidden="true"><ico n="chev"></ico></span></a></div></div></section></section>
 <section data-stop="Productos" class="wrap home-products"><div class="section-line"><h2>En la tienda<span>.</span></h2><a href="#/tienda" class="textlink">Ver catálogo <ico n="chev"></ico></a></div><product-grid :favorites="favorites" @save="saveFavorite" :products="available.slice(0,4)" @open="goProduct" @quick="quickAdd"></product-grid></section>
 <club-journal :paused="paused"></club-journal>
 <section data-stop="Comparador" v-if="available.length>=2" class="matchup" id="comparador" aria-labelledby="compare-title"><div class="wrap match-inner">

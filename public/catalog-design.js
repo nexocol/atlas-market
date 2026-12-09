@@ -8,18 +8,16 @@ const SectionCompass={
   props:{ready:Boolean,paused:Boolean},
   setup(props){
     const root=Vue.ref(null),trigger=Vue.ref(null),stops=Vue.ref([]),active=Vue.ref(0),open=Vue.ref(false),progress=Vue.ref(0);
+    const stride=Vue.ref(0);
     let sections=[],tops=[],frame=0,observer,anchor=0,extent=1;
     function locate(){
       frame=0;
       const scroll=Math.max(0,window.scrollY);
       const passed=tops.findIndex(top=>top>scroll+anchor+2);
       active.value=Math.max(0,passed===-1?tops.length-1:passed-1);
-      if(!tops.length){progress.value=0;return}
-      const index=active.value;
-      const start=index===0?0:Math.max(0,tops[index]-anchor);
-      const end=index+1<tops.length?tops[index+1]-anchor:extent;
-      const within=Math.max(0,Math.min(1,(scroll-start)/Math.max(1,end-start)));
-      progress.value=scroll>=extent-1?1:(index+within)/tops.length;
+      progress.value=Math.min(scroll/extent,1);
+      // Tie each stride to distance so the runner rests whenever the reader stops.
+      stride.value=props.paused ? .65 : Math.sin(scroll*Math.PI/72+.7);
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(locate)}
     function measure(){
@@ -46,12 +44,20 @@ const SectionCompass={
       document.addEventListener('pointerdown',outside);
     });
     Vue.watch(()=>props.ready,()=>Vue.nextTick(measure));
+    Vue.watch(()=>props.paused,schedule);
     Vue.onUnmounted(()=>{observer?.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);document.removeEventListener('pointerdown',outside)});
-    return {root,trigger,stops,active,open,progress,jump,escape};
+    return {root,trigger,stops,active,open,progress,stride,jump,escape};
   },
   template:`<div class="section-compass" v-show="stops.length>1" ref="root" @keydown.esc="escape" @focusout="!$event.currentTarget.contains($event.relatedTarget)&&(open=false)">
     <div class="wrap compass-inner"><button class="chapter-trigger" ref="trigger" type="button" :aria-expanded="open" aria-controls="chapter-links" :aria-label="'Explorar secciones. Estás en '+(stops[active]||'')" @click="open=!open"><b aria-hidden="true"></b><span class="chapter-current">{{stops[active]}}</span></button>
-    <div class="compass-course" aria-hidden="true"><i :style="{transform:'scaleX('+progress+')'}"></i><span v-for="n in stops.length-1" :key="n"></span></div><span class="compass-count" aria-hidden="true">{{String(active+1).padStart(2,'0')}} / {{String(stops.length).padStart(2,'0')}}</span>
+    <div class="compass-course" aria-hidden="true"><i class="course-fill" :style="{transform:'scaleX('+progress+')'}"></i>
+      <div class="course-marker" :style="{transform:'translateX('+progress*100+'%)'}"><svg class="course-runner" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <g class="far-limbs"><g :transform="'rotate('+(-stride*41)+' 14 16)'"><path d="M14 16l1 5"/><path d="m15 21-2 5h2" :transform="'rotate('+(30-stride*22)+' 15 21)'"/></g>
+        <path d="m17 10 1 5 4-2" :transform="'rotate('+(stride*36)+' 17 10)'"/></g>
+        <path d="m14 16 3-6" stroke-width="3.7"/><circle cx="18.7" cy="5.7" r="2.3" fill="currentColor" stroke="none"/>
+        <g :transform="'rotate('+(stride*41)+' 14 16)'"><path d="M14 16l1 5"/><path d="m15 21-2 5h2" :transform="'rotate('+(30+stride*22)+' 15 21)'"/></g>
+        <path d="m17 10-3.5 3 4 2" :transform="'rotate('+(-stride*36)+' 17 10)'"/>
+      </svg></div></div>
     <nav v-show="open" id="chapter-links" class="chapter-links" aria-label="Ir a una sección"><button v-for="(name,i) in stops" :key="name" type="button" :aria-current="i===active?'location':null" @click="jump(i)">{{name}}</button></nav></div>
   </div>`
 };

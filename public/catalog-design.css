@@ -131,18 +131,28 @@ button.chapter-trigger{display:flex;align-items:center;gap:8px;text-align:left;m
 .chapter-trigger b{width:8px;height:8px;border:solid #567b87;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)}
 .chapter-trigger[aria-expanded=true] b{transform:translateY(2px) rotate(225deg)}
 .chapter-links{top:100%;left:clamp(12px,5vw,84px)}
-.compass-course{position:relative;flex:1;display:flex;justify-content:space-evenly;align-items:center;height:4px;background:#d4e0df;transform:skew(-22deg)}
-.compass-course i{position:absolute;inset:0;background:linear-gradient(90deg,#315c68,#51908e);transform-origin:left}
-.compass-course span{position:relative;width:2px;height:100%;background:#f2f6f5}
-.compass-count{font:700 .66rem/1 AtlasText,sans-serif;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+/* A single running lane doubles as the scroll indicator. */
+.compass-course{position:relative;flex:1;min-width:0;height:22px;margin:0 13px}
+.compass-course::before,.compass-course .course-fill{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;border-radius:2px;background:#cbdad7}
+.compass-course .course-fill{background:linear-gradient(90deg,#85aaa6,#376b6a);transform-origin:left}
+.compass-course::after{content:'';position:absolute;bottom:0;right:0;width:7px;height:9px;border-inline:1px solid #65827c;transform:skew(-17deg)}
+.course-marker{position:absolute;inset:0;pointer-events:none;z-index:1}
+.course-runner{position:absolute;bottom:0;left:-13px;width:27px;height:27px;color:#264955;overflow:visible}
+.course-runner .far-limbs{color:#71948f}
 .top .atlas-nav [aria-current]:not(.lit){text-decoration:underline;text-underline-offset:5px}
 @media(max-width:760px){.compass-inner{gap:10px}}
 
 .motion-ribbon{min-width:0;color:#233f49}
-.ribbon-title{margin:0 0 10px;text-align:center;color:#294954;font:600 clamp(.94rem,1.6vw,1.18rem)/1.25 AtlasText,Arial,sans-serif;letter-spacing:-.025em}
-.brand-ribbon{padding-block:clamp(22px,3.4vw,46px);background:white}
+/* Carry the comparator's warm paper into the order desk, with one narrow logo lane. */
+.brand-ribbon{--brand-rule:#93a39c;--brand-ink:#29473e;padding-block:clamp(24px,2.8vw,40px);background:
+  linear-gradient(0deg,#f1ece2 0%,#f1ece200 72%),
+  radial-gradient(ellipse at 100% 0%,#e8ddca 0%,transparent 57%),#f1f2ec}
+.product-page .brand-ribbon{--brand-ink:var(--p-ink);--brand-rule:var(--p-line);background:linear-gradient(0deg,white,var(--p-paper) 52%,white)}
+.ribbon-title{display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.4vw,18px);margin:0 12px 11px;color:var(--brand-ink);text-align:center;
+  font:italic 700 clamp(21px,1.8vw,28px)/1.12 AtlasDisplay,Arial,sans-serif;letter-spacing:-.034em}
+.ribbon-title::before,.ribbon-title::after{content:'';width:clamp(18px,4vw,62px);height:5px;border-block:1px solid var(--brand-rule);transform:skew(-32deg);opacity:.75}
 .ribbon-window{overflow:hidden;min-width:0}
-.brand-ribbon .ribbon-window{border-block:1px solid #d9e3e1;background:linear-gradient(105deg,#f5f8f6,#f9faf8 65%,#f2f6f5)}
+.brand-ribbon .ribbon-window{border-block:1px solid #81958b38;background:#ffffff26}
 .ribbon-belt,.ribbon-cycle,.ribbon-unit{display:flex;align-items:center;width:max-content}
 .ribbon-belt{animation:ribbon-travel var(--cycle-time) linear infinite}
 @keyframes ribbon-travel{from{transform:translate3d(calc(-1 * var(--cycle-width)),0,0)}to{transform:translate3d(0,0,0)}}
@@ -173,7 +183,8 @@ main{overflow-x:clip}
 .collection-preview h3{text-align:center;margin:0 0 19px;color:#203b49;font:italic 700 clamp(26px,3vw,43px)/1 AtlasDisplay,Arial,sans-serif;letter-spacing:-.045em}
 .collection-preview h3 em{color:#5b7981;font-style:inherit}
 .preview-grid{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,15px);justify-content:center}
-.preview-grid a{--tile:#e6e9ef;--ink:#465d7d;display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;flex:1 1 210px;max-width:440px;min-height:94px;gap:14px;padding:13px clamp(13px,1.5vw,24px);color:var(--ink);background:var(--tile);border-radius:4px 22px 4px 4px;text-decoration:none}
+.preview-slot{flex:1 1 210px;max-width:440px;min-width:0;display:flex}
+.preview-grid a{--tile:#e6e9ef;--ink:#465d7d;display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;flex:1;min-width:0;min-height:94px;gap:14px;padding:13px clamp(13px,1.5vw,24px);color:var(--ink);background:var(--tile);border-radius:4px 22px 4px 4px;text-decoration:none}
 .preview-grid [data-collection=hidratacion]{--tile:#dcebed;--ink:#305e69}
 .preview-grid [data-collection=vitaminas]{--tile:#eaecdb;--ink:#53643a}
 .preview-emblem{display:grid;place-items:center;position:relative;isolation:isolate;width:54px;height:54px;flex:none}
@@ -183,8 +194,23 @@ main{overflow-x:clip}
 .preview-grid strong{font:700 clamp(17px,1.65vw,26px)/1.06 AtlasDisplay,Arial,sans-serif;letter-spacing:-.025em}
 .preview-more{margin-left:auto}.preview-more svg{width:17px;height:17px}
 .preview-grid a:after{content:'';position:absolute;right:-32px;bottom:-53px;width:90px;height:120px;z-index:-1;transform:rotate(25deg);border-inline:8px double currentColor;opacity:.09}
-.preview-grid a:is(:hover,:focus-visible) .preview-emblem i{transform:rotate(65deg) scaleY(.8)}
-.preview-grid a:is(:hover,:focus-visible) .preview-emblem::before{transform:rotate(-55deg) scaleX(.86)}
+/* The slot keeps its hit area while the tile lifts under a mouse or keyboard. */
+.preview-grid a,.collection-poster{touch-action:manipulation;-webkit-tap-highlight-color:#315b6926;transition:transform .25s cubic-bezier(.2,.75,.22,1),box-shadow .25s}
+.preview-grid a{box-shadow:0 1px 2px #19384619,0 5px 12px -8px #233c4542,inset 0 1px #ffffffa1}
+.collection-poster{box-shadow:0 3px 5px -4px #0a263e80,0 12px 24px -14px #102f4366}
+.preview-grid a:focus-visible,.collection-poster:focus-visible{outline:2px solid #295968;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+  .preview-slot:hover a{transform:translateY(-5px);box-shadow:0 13px 21px -9px #24424b50,0 3px 6px #263e4819}
+  .preview-slot:hover .preview-emblem i{transform:rotate(65deg) scaleY(.8)}
+  .preview-slot:hover .preview-emblem::before{transform:rotate(-55deg) scaleX(.86)}
+  .collection-poster:hover{box-shadow:0 5px 10px -5px #0a263e73,0 19px 29px -14px #102f4370}
+}
+.preview-grid a:focus-visible{transform:translateY(-4px);box-shadow:0 12px 22px -9px #24424b50}
+.preview-grid .preview-slot a:active,.collection-poster:active{transform:translateY(1px) scale(.984);box-shadow:0 1px 3px #24424b45;transition-duration:60ms}
+@media(prefers-reduced-motion:reduce){
+  .preview-grid a,.collection-poster{transition:none}
+  .preview-slot:hover a,.preview-grid a:focus-visible,.preview-grid .preview-slot a:active,.collection-poster:active{transform:none}
+}
 @media(max-width:760px){.preview-grid a{min-height:76px}.preview-emblem{width:44px;height:44px}}
 @media(max-width:520px){.preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.preview-grid a{flex-direction:column;justify-content:center;gap:8px;min-height:112px;padding:10px 3px;text-align:center;border-top-right-radius:16px}.preview-grid strong{font-size:clamp(14px,4vw,19px)}.preview-more{display:none}.preview-emblem{width:37px;height:37px}.preview-emblem svg{width:22px;height:22px}}
 .club-training{background:#eff3ed;color:#152e38;padding:clamp(37px,6vw,90px) 0;position:relative}
