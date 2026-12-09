@@ -12,7 +12,7 @@ if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='admins'").get())db.exec(
 function statement(query,params=[]) {const stmt=db.prepare(query);return {bind:(...args)=>statement(query,args.map(v=>v instanceof ArrayBuffer?new Uint8Array(v):v)),first:async()=>stmt.get(...params),run:async()=>({meta:{changes:stmt.run(...params).changes}})}}
 const DB={prepare:statement,batch:async(stmts)=>{db.exec('BEGIN');try{const values=await Promise.all(stmts.map(s=>s.run()));db.exec('COMMIT');return values}catch(e){db.exec('ROLLBACK');throw e}}};
 const root=resolve('public');
-const types={'.js':'text/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const types={'.mp4':'video/mp4','.js':'text/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const ASSETS={fetch(req){const path=new URL(req.url).pathname;const name=path==='/'?'index.html':['/admin','/admin/'].includes(path)?'admin.html':decodeURIComponent(path.slice(1));const file=resolve(root,name);if(!file.startsWith(root+sep))return new Response(null,{status:404});try{return new Response(readFileSync(file),{headers:{'Content-Type':types[extname(file)]||'text/plain'}})}catch{return new Response(null,{status:404})}}};
 const SETUP_HASH=process.env.ATLAS_ACTIVATION?createHash('sha256').update(process.env.ATLAS_ACTIVATION).digest('hex'):'';
 const portArg=process.argv.indexOf('--port');const port=Number(portArg>=0?process.argv[portArg+1]:process.env.PORT||5173);
