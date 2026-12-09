@@ -7,13 +7,11 @@
 <script>
 try {
   const home = ['', '#', '#/'].includes(location.hash);
-  if (home && sessionStorage.getItem('atlas-motion')!=='paused' && !sessionStorage.getItem('atlas-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (home && !navigator.connection?.saveData && !sessionStorage.getItem('atlas-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('atlas-arrival');
     sessionStorage.setItem('atlas-intro-seen','1');
     setTimeout(()=>document.documentElement.classList.remove('atlas-arrival'),1850);
   }
-  document.documentElement.dataset.motion=sessionStorage.getItem('atlas-motion')||'';
-  if(document.documentElement.dataset.motion==='paused')document.documentElement.classList.add('motion-paused');
 } catch {}
 </script>
 </head><body>
@@ -26,28 +24,30 @@ try {
 <g mask="url(#atlas-shape)"><path class="draw-flash" fill="url(#atlas-flash)" d="M-220 0H-70L60 540H-90Z"/></g></svg><img class="arrival-wordmark" src="/media/header-wordmark.webp" alt=""></div><a class="skip" href="#contenido" onclick="event.preventDefault();document.getElementById('contenido').focus()">Saltar al contenido</a>
 <div id="app" v-cloak>
 <header class="top"><div class="top-inner wrap">
-<atlas-sign :key="route+routeId" :route="route" :ready="isReady" :paused="paused" @section="homeSection=$event" @home="goHome"></atlas-sign>
+<a class="identity" href="#/" aria-label="Atlas Market, inicio" @click="goHome"><img src="/media/symbol.webp" alt=""><img class="brand-name" src="/media/header-wordmark.webp" alt=""></a>
 <site-navigation :active="activeNav" @home="goHome" @collections="goCollections"></site-navigation>
 <div class="nav-actions"><button class="icon-btn search-btn" aria-label="Buscar productos" @click="openSearch"><ico n="search"></ico></button><button class="bag-btn" @click="openBag" :aria-label="'Abrir carrito, '+count+(count===1?' unidad':' unidades')"><ico n="bag"></ico><span class="bag-label">Carrito</span><b :key="count">{{count}}</b></button><button class="icon-btn mobile-menu" @click="show('menu')" aria-label="Abrir menú"><ico n="menu"></ico></button></div>
-</div></header>
+</div><section-compass :key="route+routeId" :ready="isReady" :paused="paused"></section-compass></header>
 <main id="contenido" tabindex="-1">
 <div v-if="route==='home'">
 <section data-stop="Portada" class="cover" aria-labelledby="campaign-title"><div class="cover-grid">
 <div class="cover-plate" aria-hidden="true"><i class="cover-track"></i></div><div class="cover-reel"><picture><source media="(max-width:650px)" srcset="/film/movimiento-movil.webp"><img src="/film/movimiento.webp" width="1440" height="760" alt="" fetchpriority="high"></picture>
-<atlas-film source="/film/movimiento.mp4" mobile="/film/movimiento-movil.mp4" :paused="paused" :retry="playRequest" @attempt-blocked="videoBlocked=true"></atlas-film></div>
+<atlas-film source="/film/movimiento.mp4" mobile="/film/movimiento-movil.mp4" :paused="paused"></atlas-film></div>
 <h1 id="campaign-title"><span class="cover-line-one">La <em>evolución</em></span><span class="cover-line-two">nunca termina<span>.</span></span></h1>
 <div class="cover-note"><i aria-hidden="true"></i>ATLAS MARKET <span>BY ATLAS CLUB</span></div>
-<button class="quiet-play" @click="pressFilm" :aria-label="paused||videoBlocked?'Reproducir video de portada':'Pausar video de portada'"><i class="play-glyph" :class="{play:paused||videoBlocked}" aria-hidden="true"></i></button>
 </div><div class="cover-bottom"><span class="cover-emblem" aria-hidden="true"><i></i><i></i><i></i></span><p>La tienda deportiva<br><strong>de Atlas Club.</strong></p><a class="cover-cta" href="#/tienda"><i class="cta-bag" aria-hidden="true"><ico n="bag"></ico></i><strong>Explorar la tienda</strong><i class="speed-tail" aria-hidden="true"></i></a></div></section>
-<section data-stop="Colecciones" class="wrap collections" id="colecciones"><div class="section-line"><h2>Colecciones<span>.</span></h2><a href="#/tienda" class="textlink">Ver tienda <ico n="chev"></ico></a></div>
+<section data-stop="Colecciones" class="wrap collections" id="colecciones"><div class="section-line"><h2>Colecciones <em>destacadas</em><span>.</span></h2><a href="#/tienda" class="textlink">Ver tienda <ico n="chev"></ico></a></div>
 <div class="collection-posters"><a class="collection-poster" v-for="(c,i) in activeCollections" :key="c.id" :class="{'silver-poster':i%2===1,'has-scene':collectionCover(c)}" :href="'#/coleccion/'+c.id">
 <img v-if="collectionCover(c)" class="poster-scene" :src="collectionCover(c)" alt="" loading="lazy">
 <img v-else-if="poster(c)" :src="poster(c)" alt="" loading="lazy">
 <img v-if="collectionAlternate(c)" class="poster-alternate" :src="collectionAlternate(c)" alt="" loading="lazy">
 <span class="poster-iris" aria-hidden="true"></span><div class="poster-copy"><i class="discipline-icon" aria-hidden="true"><ico :n="collectionIcon(c.id)"></ico></i><small>{{countIn(c)}} {{countIn(c)===1?'referencia':'referencias'}}</small><h3>{{c.name}}</h3><span>Explorar colección <i class="poster-dash" aria-hidden="true"></i></span></div></a></div>
-<div class="next-collections" v-if="upcoming.length"><h3>Próximas colecciones</h3><div><a v-for="c in upcoming" :key="c.id" :href="'#/coleccion/'+c.id"><ico :n="collectionIcon(c.id)"></ico>{{c.name}}</a></div></div></section>
+<section class="collection-preview" v-if="upcoming.length" aria-labelledby="next-title"><h3 id="next-title">Próximas <em>colecciones.</em></h3>
+<div class="preview-grid"><a v-for="c in upcoming" :key="c.id" :data-collection="c.id" :href="'#/coleccion/'+c.id">
+<span class="preview-emblem" aria-hidden="true"><i></i><ico :n="collectionIcon(c.id)"></ico></span>
+<strong>{{c.name}}</strong><span class="preview-more" aria-hidden="true"><ico n="chev"></ico></span></a></div></section></section>
 <section data-stop="Productos" class="wrap home-products"><div class="section-line"><h2>En la tienda<span>.</span></h2><a href="#/tienda" class="textlink">Ver catálogo <ico n="chev"></ico></a></div><product-grid :favorites="favorites" @save="saveFavorite" :products="available.slice(0,4)" @open="goProduct" @quick="quickAdd"></product-grid></section>
-<club-journal :paused="paused" @toggle-motion="toggleMotion"></club-journal>
+<club-journal :paused="paused"></club-journal>
 <section data-stop="Comparador" v-if="available.length>=2" class="matchup" id="comparador" aria-labelledby="compare-title"><div class="wrap match-inner">
 <div class="match-title"><span class="eyebrow"><i class="mark-lines"></i> COMPARADOR</span><h2 id="compare-title">Frente <em>a frente.</em></h2></div>
 <div class="match-cards"><article v-for="(p,i) in compareProducts" :key="i" :class="['match-card','lane-'+i]">
@@ -93,8 +93,8 @@ try {
 <brand-ribbon :items="brandItems" :paused="paused"></brand-ribbon>
 <section v-if="related.length" data-stop="Relacionados" class="related"><div class="section-line"><h2>También te puede <em>interesar.</em></h2><a class="textlink" href="#/tienda">Ver tienda ↗</a></div><product-grid :products="related" :favorites="favorites" @save="saveFavorite" @open="goProduct" @quick="quickAdd"></product-grid></section>
 </section>
-<div v-else-if="route==='club'"><div class="wrap"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Atlas Club</span></div></div><club-journal full :paused="paused" @toggle-motion="toggleMotion"></club-journal>
-<section class="wrap club-collections"><div class="club-collection-head"><span class="eyebrow">LA LÍNEA DEPORTIVA DEL CLUB</span><h2>Del club al <em>market.</em></h2></div>
+<div v-else-if="route==='club'"><div class="wrap"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Atlas Club</span></div></div><club-journal full :paused="paused"></club-journal>
+<club-training></club-training><section data-stop="Tienda del club" class="wrap club-collections"><div class="club-collection-head"><span class="eyebrow">LA LÍNEA DEPORTIVA DEL CLUB</span><h2>Del club al <em>market.</em></h2></div>
 <div class="club-routes"><a v-for="c in [...activeCollections,...upcoming]" :href="'#/coleccion/'+c.id">
 <ico :n="collectionIcon(c.id)"></ico><strong>{{c.name}}</strong><small>{{c.status==='soon'?'Próximamente':countIn(c)+(countIn(c)===1?' referencia':' referencias')}}</small><span aria-hidden="true">↗</span></a></div></section></div>
 <section v-else-if="policy" class="wrap policy-page"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Información</span></div><span class="eyebrow">ATLAS MARKET · COLOMBIA</span><h1>{{policy.title}}<em>.</em></h1><p class="policy-intro">{{policy.intro}}</p><nav aria-label="Información de la tienda"><a v-for="(doc,id) in storePolicies" :href="'#/legal/'+id" :aria-current="routeId===id?'page':null">{{doc.title}}</a></nav><div class="policy-text"><article v-for="topic in policy.topics"><h2>{{topic[0]}}</h2><p>{{topic[1]}}</p></article><a class="textlink" v-if="policy.source" :href="policy.source" target="_blank" rel="noopener">{{policy.sourceLabel}} ↗</a><a class="solid" :href="wa(policy.message)" target="_blank" rel="noopener">{{policy.action}} ↗</a></div></section>

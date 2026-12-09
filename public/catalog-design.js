@@ -4,68 +4,68 @@ const brandLogos = {
   'dymatize': '/marca-dymatize.webp'
 };
 
-const AtlasSign = {
-  props: {route:String, ready:Boolean, paused:Boolean},
-  emits: ['section','home'],
-  setup(props,{emit}){
-    const root=Vue.ref(null),trigger=Vue.ref(null),stops=Vue.ref([]),active=Vue.ref(0),open=Vue.ref(false),fill=Vue.ref(100);
-    let sections=[],offsets=[],frame=0,observer,extent=1;
+const SectionCompass={
+  props:{ready:Boolean,paused:Boolean},
+  setup(props){
+    const root=Vue.ref(null),trigger=Vue.ref(null),stops=Vue.ref([]),active=Vue.ref(0),open=Vue.ref(false),progress=Vue.ref(0);
+    let sections=[],tops=[],frame=0,observer,anchor=0,extent=1;
     function locate(){
       frame=0;
-      if(!sections.length)return;
-      const anchor=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
-      const y=window.scrollY+Math.max(anchor,document.querySelector('.top').offsetHeight)+10;
-      let i=0;
-      while(i+1<offsets.length && offsets[i+1]<=y)i++;
-      active.value=i;emit('section',stops.value[i]);
-      fill.value=Math.min(100,Math.max(0,Math.round((window.scrollY/extent)*100)));
+      const scroll=Math.max(0,window.scrollY);
+      const passed=tops.findIndex(top=>top>scroll+anchor+2);
+      active.value=Math.max(0,passed===-1?tops.length-1:passed-1);
+      if(!tops.length){progress.value=0;return}
+      const index=active.value;
+      const start=index===0?0:Math.max(0,tops[index]-anchor);
+      const end=index+1<tops.length?tops[index+1]-anchor:extent;
+      const within=Math.max(0,Math.min(1,(scroll-start)/Math.max(1,end-start)));
+      progress.value=scroll>=extent-1?1:(index+within)/tops.length;
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(locate)}
     function measure(){
       sections=Array.from(document.querySelectorAll('main [data-stop]'));
-      offsets=sections.map(s=>s.getBoundingClientRect().top+window.scrollY);
-      stops.value=sections.map(s=>s.dataset.stop);
+      stops.value=sections.map(el=>el.dataset.stop);
+      tops=sections.map(el=>el.getBoundingClientRect().top+window.scrollY);
+      anchor=document.querySelector('.top').offsetHeight;
+      document.documentElement.style.setProperty('--atlas-top',anchor+'px');
       extent=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
       schedule();
     }
     function jump(index){
       const node=sections[index];if(!node)return;
-      open.value=false;node.setAttribute('tabindex','-1');node.focus({preventScroll:true});
-      const smooth=!props.paused && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      node.scrollIntoView({behavior:smooth?'smooth':'instant',block:'start'});
+      open.value=false;
+      node.setAttribute('tabindex','-1');node.focus({preventScroll:true});
+      window.scrollTo({top:node.getBoundingClientRect().top+window.scrollY-anchor,behavior:props.paused?'instant':'smooth'});
     }
-    function outside(e){if(!root.value?.contains(e.target))open.value=false}
+    function outside(event){if(!root.value?.contains(event.target))open.value=false}
     function escape(){open.value=false;trigger.value?.focus()}
     Vue.onMounted(()=>{
-      measure();observer=new ResizeObserver(measure);observer.observe(document.querySelector('main'));
-      window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',measure);
+      observer=new ResizeObserver(measure);
+      observer.observe(document.querySelector('main'));observer.observe(document.querySelector('.top'));
+      measure();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',measure);
       document.addEventListener('pointerdown',outside);
     });
     Vue.watch(()=>props.ready,()=>Vue.nextTick(measure));
     Vue.onUnmounted(()=>{observer?.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);document.removeEventListener('pointerdown',outside)});
-    return {root,trigger,stops,open,active,fill,jump,escape};
+    return {root,trigger,stops,active,open,progress,jump,escape};
   },
-  template:`<div class="atlas-sign" ref="root" @focusout="!$event.currentTarget.contains($event.relatedTarget)&&(open=false)" @keydown.esc="escape">
-    <a class="identity signature-link" href="#/" aria-label="Atlas Market, inicio" @click="$emit('home')">
-      <span class="signature-mark" aria-hidden="true" :class="{reading:stops.length>1}" :style="{'--fill':(paused?100:fill)+'%'}"><img src="/media/symbol.webp" alt=""><i></i></span>
-      <img class="brand-name" src="/media/header-wordmark.webp" alt=""></a>
-    <button type="button" class="chapter-trigger" ref="trigger" v-if="stops.length>1" @click="open=!open" :aria-expanded="open" aria-controls="chapter-links" :aria-label="'Secciones de la página. Estás en '+stops[active]">
-      <span class="chapter-rule" aria-hidden="true"></span><span :key="stops[active]" class="chapter-current">{{stops[active]}}</span><b aria-hidden="true"></b></button>
-    <nav v-if="open" id="chapter-links" class="chapter-links" aria-label="Ir a una sección"><button type="button" v-for="(name,i) in stops" :aria-current="i===active?'location':null" @click="jump(i)">{{name}}</button></nav>
+  template:`<div class="section-compass" v-show="stops.length>1" ref="root" @keydown.esc="escape" @focusout="!$event.currentTarget.contains($event.relatedTarget)&&(open=false)">
+    <div class="wrap compass-inner"><button class="chapter-trigger" ref="trigger" type="button" :aria-expanded="open" aria-controls="chapter-links" :aria-label="'Explorar secciones. Estás en '+(stops[active]||'')" @click="open=!open"><b aria-hidden="true"></b><span class="chapter-current">{{stops[active]}}</span></button>
+    <div class="compass-course" aria-hidden="true"><i :style="{transform:'scaleX('+progress+')'}"></i><span v-for="n in stops.length-1" :key="n"></span></div><span class="compass-count" aria-hidden="true">{{String(active+1).padStart(2,'0')}} / {{String(stops.length).padStart(2,'0')}}</span>
+    <nav v-show="open" id="chapter-links" class="chapter-links" aria-label="Ir a una sección"><button v-for="(name,i) in stops" :key="name" type="button" :aria-current="i===active?'location':null" @click="jump(i)">{{name}}</button></nav></div>
   </div>`
 };
-
-const SiteNavigation = {
+const SiteNavigation={
   props:{active:String,mobile:Boolean},emits:['home','collections','navigate'],
   setup(props){
     const items=[{id:'home',label:'Inicio',href:'#/',icon:'mountain'},{id:'shop',label:'Tienda',href:'#/tienda',icon:'bag'},{id:'collections',label:'Colecciones',icon:'grid'},{id:'club',label:'Atlas Club',href:'#/club',icon:'proteinas'}];
-    const hover=Vue.ref(-1);
-    const highlighted=Vue.computed(()=>hover.value>=0?hover.value:items.findIndex(i=>i.id===props.active));
-    return {items,hover,highlighted};
+    const hover=Vue.ref(-1),keyboard=Vue.ref(-1);
+    const highlighted=Vue.computed(()=>hover.value>=0?hover.value:keyboard.value>=0?keyboard.value:items.findIndex(i=>i.id===props.active));
+    return {items,hover,keyboard,highlighted};
   },
-  template:`<nav :class="mobile?'menu-stack atlas-menu':'desk-nav atlas-nav'" :style="{'--nav-index':Math.max(0,highlighted),'--nav-visible':highlighted>=0?1:0}" :aria-label="mobile?'Menú principal':'Navegación principal'" @pointerleave="hover=-1" @focusout="hover=-1">
+  template:`<nav :class="mobile?'menu-stack atlas-menu':'desk-nav atlas-nav'" :style="{'--nav-index':Math.max(0,highlighted),'--nav-visible':highlighted>=0?1:0}" :aria-label="mobile?'Menú principal':'Navegación principal'" @pointerleave="hover=-1" @focusout="keyboard=-1">
     <i class="nav-glide" aria-hidden="true"></i><component v-for="(item,i) in items" :key="item.id" :is="item.href?'a':'button'" :href="item.href" :type="item.href?null:'button'"
-    :class="{lit:i===highlighted}" :aria-current="active===item.id?(item.id==='collections'?'location':'page'):null" @focus="hover=i" @pointerenter="$event.pointerType==='mouse'&&(hover=i)"
+    :class="{lit:i===highlighted}" :aria-current="active===item.id?'page':null" @focus="keyboard=$event.target.matches(':focus-visible')?i:-1" @pointerenter="$event.pointerType==='mouse'&&(hover=i)"
     @click="item.id==='collections'?$emit('collections'):item.id==='home'?$emit('home'):$emit('navigate')"><ico :n="item.icon"></ico><span>{{item.label}}</span></component></nav>`
 };
 
@@ -97,21 +97,33 @@ const ProductGuide = {
 const MotionRibbon={
   props:{items:Array,paused:Boolean,kind:String,title:String},
   setup(){
-    const localPause=Vue.ref(false);
-    return {localPause};
+    const windowEl=Vue.ref(null),repeats=Vue.ref(2),groupWidth=Vue.ref(1);
+    const sports=['proteinas','run','timer'];
+    let observer;
+    Vue.watch(windowEl,(el,old,onCleanup)=>{
+      if(!el)return;
+      const group=el.querySelector('.ribbon-cycle');
+      function measure(){
+        const width=group.getBoundingClientRect().width;
+        if(!width)return;
+        groupWidth.value=width;repeats.value=Math.ceil(el.clientWidth/width)+2;
+      }
+      observer=new ResizeObserver(measure);observer.observe(el);observer.observe(group);measure();
+      onCleanup(()=>observer.disconnect());
+    },{flush:'post'});
+    return {windowEl,repeats,groupWidth,sports};
   },
-  template:`<section v-if="items.length" :class="['motion-ribbon',kind+'-ribbon',{stopped:localPause,fixed:paused}]" :data-stop="kind==='brand'?'Marcas':null" :aria-label="title">
-    <header class="ribbon-head"><h2>{{title}}<em>.</em></h2>
-    <button v-if="!paused" class="ribbon-switch" type="button" @click="localPause=!localPause" :aria-label="(localPause?'Reanudar ':'Pausar ')+title.toLowerCase()" :aria-pressed="localPause"><i aria-hidden="true" :class="{play:localPause}"></i><span>{{localPause?'Reanudar':'Pausar'}}</span></button></header>
-    <div class="ribbon-window"><div class="ribbon-belt"><div class="ribbon-cycle" v-for="copy in 2" :aria-hidden="copy===2?'true':null" :key="copy">
-    <a v-for="item in items" :key="item.name" :href="item.link" :aria-label="kind==='brand'?'Ver productos de '+item.name:item.name" :tabindex="copy===1?0:-1" :target="item.external?'_blank':null" :rel="item.external?'noopener':null">
-    <template v-if="kind==='brand'"><img v-if="item.image" :src="item.image" :alt="item.name" loading="lazy"><strong v-else>{{item.name}}</strong></template>
-    <template v-else><i class="service-icon"><ico :n="item.icon"></ico></i><span><strong>{{item.name}}</strong><small>{{item.detail}}</small></span></template></a>
+  template:`<section v-if="items.length" :class="['motion-ribbon',kind+'-ribbon',{fixed:paused}]" :data-stop="kind==='brand'?'Marcas':null" :aria-label="title">
+    <h2 v-if="kind==='brand'" class="ribbon-title">{{title}}</h2>
+    <div class="ribbon-window" ref="windowEl"><div class="ribbon-belt" :style="{'--cycle-width':groupWidth+'px','--cycle-time':Math.max(8,groupWidth/24)+'s'}"><div class="ribbon-cycle" v-for="copy in repeats" :aria-hidden="copy===1?null:'true'" :key="copy">
+    <div class="ribbon-unit" v-for="(item,i) in items" :key="item.name"><a :href="item.link" :aria-label="kind==='brand'?'Ver productos de '+item.name:item.name" :tabindex="copy===1?0:-1" :target="item.external?'_blank':null" :rel="item.external?'noopener':null">
+    <template v-if="kind==='brand'"><img v-if="item.image" :src="item.image" :alt="item.name"><strong v-else>{{item.name}}</strong></template>
+    <template v-else><ico :n="item.icon"></ico><strong>{{item.name}}</strong></template></a><span class="ribbon-sport" aria-hidden="true"><ico :n="sports[i%sports.length]"></ico></span></div>
     </div></div></div></section>`
 };
 const StoreRibbon={components:{MotionRibbon},props:{paused:Boolean},setup(){return {items:[
-  {name:'Envíos en Colombia',detail:'Consulta la cobertura en tu municipio',icon:'shipping',link:'#/legal/terminos'},
-  {name:'Asesoría personalizada',detail:'Habla con el equipo de Atlas',icon:'chat',link:wa('Hola, Atlas. Quiero asesoría para elegir un producto.'),external:true},
-  {name:'Múltiples medios de pago',detail:'Acuerda el tuyo por WhatsApp',icon:'payment',link:wa('Hola, Atlas. ¿Qué medios de pago tienen para mi pedido?'),external:true}
-]}},template:'<motion-ribbon kind="store" title="Compra con Atlas" :items="items" :paused="paused"></motion-ribbon>'};
-const BrandRibbon={components:{MotionRibbon},props:{items:Array,paused:Boolean},template:'<motion-ribbon kind="brand" title="Marcas en Atlas" :items="items" :paused="paused"></motion-ribbon>'};
+  {name:'Envíos en Colombia',icon:'shipping',link:'#/legal/terminos'},
+  {name:'Asesoría personalizada',icon:'chat',link:wa('Hola, Atlas. Quiero asesoría para elegir un producto.'),external:true},
+  {name:'Múltiples medios de pago',icon:'payment',link:wa('Hola, Atlas. ¿Qué medios de pago tienen para mi pedido?'),external:true}
+]}},template:'<motion-ribbon kind="store" title="Servicios de Atlas Market" :items="items" :paused="paused"></motion-ribbon>'};
+const BrandRibbon={components:{MotionRibbon},props:{items:Array,paused:Boolean},template:'<motion-ribbon kind="brand" title="Marcas con las que trabajamos" :items="items" :paused="paused"></motion-ribbon>'};
