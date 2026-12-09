@@ -3,16 +3,17 @@
 <title>Atlas Market by Atlas Club | Tienda deportiva</title>
 <meta name="description" content="La tienda deportiva de Atlas Club. Explora productos de entrenamiento, elige tu presentación y arma tu pedido por WhatsApp.">
 <meta property="og:title" content="Atlas Market by Atlas Club · Tienda deportiva"><meta property="og:description" content="La evolución nunca termina. Conoce la línea deportiva de Atlas Club."><meta property="og:type" content="website"><meta property="og:image" content="https://atlas-market.nexocolmj.workers.dev/campaign/compartir.jpg">
-<meta property="og:url" content="https://atlas-market.nexocolmj.workers.dev/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f5f4"><link rel="icon" href="/media/symbol.webp"><link rel="preload" as="font" type="font/woff2" href="/fonts/atlas-display.woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market.css">
+<meta property="og:url" content="https://atlas-market.nexocolmj.workers.dev/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f5f4"><link rel="icon" href="/media/symbol.webp"><link rel="preload" as="font" type="font/woff2" href="/fonts/atlas-display.woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market.css"><link rel="stylesheet" href="/field.css">
 <script>
 try {
   const home = ['', '#', '#/'].includes(location.hash);
-  if (home && !sessionStorage.getItem('atlas-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (home && sessionStorage.getItem('atlas-motion')!=='paused' && !sessionStorage.getItem('atlas-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('atlas-arrival');
     sessionStorage.setItem('atlas-intro-seen','1');
     setTimeout(()=>document.documentElement.classList.remove('atlas-arrival'),1850);
   }
-  if(sessionStorage.getItem('atlas-motion')==='paused')document.documentElement.classList.add('motion-paused');
+  document.documentElement.dataset.motion=sessionStorage.getItem('atlas-motion')||'';
+  if(document.documentElement.dataset.motion==='paused')document.documentElement.classList.add('motion-paused');
 } catch {}
 </script>
 </head><body>
@@ -22,42 +23,44 @@ try {
 <linearGradient id="atlas-flash"><stop stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white" stop-opacity=".94"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
 <mask id="atlas-shape"><image href="/media/symbol.webp" width="648" height="540"/></mask></defs>
 <image href="/media/symbol.webp" width="648" height="540" mask="url(#atlas-draw)"/>
-<g mask="url(#atlas-shape)"><path class="draw-flash" fill="url(#atlas-flash)" d="M-220 0H-70L60 540H-90Z"/></g></svg></div><a class="skip" href="#contenido" onclick="event.preventDefault();document.getElementById('contenido').focus()">Saltar al contenido</a>
+<g mask="url(#atlas-shape)"><path class="draw-flash" fill="url(#atlas-flash)" d="M-220 0H-70L60 540H-90Z"/></g></svg><img class="arrival-wordmark" src="/media/header-wordmark.webp" alt=""></div><a class="skip" href="#contenido" onclick="event.preventDefault();document.getElementById('contenido').focus()">Saltar al contenido</a>
 <div id="app" v-cloak>
 <header class="top"><div class="top-inner wrap">
 <a class="identity" href="#/" aria-label="Atlas Market, inicio"><img src="/media/symbol.webp" alt=""><img class="brand-name" src="/media/header-wordmark.webp" alt="Atlas Market"></a>
 <nav class="desk-nav" aria-label="Navegación principal"><a href="#/" :aria-current="route==='home'?'page':null">Inicio</a><a href="#/tienda" :aria-current="route==='shop'||route==='product'?'page':null">Tienda</a><button @click="goCollections">Colecciones</button><a href="#/club" :aria-current="route==='club'?'page':null">Atlas Club</a></nav>
 <div class="nav-actions"><button class="icon-btn search-btn" aria-label="Buscar productos" @click="openSearch"><ico n="search"></ico></button><button class="bag-btn" @click="openBag" :aria-label="'Abrir carrito, '+count+(count===1?' unidad':' unidades')"><ico n="bag"></ico><span class="bag-label">Carrito</span><b :key="count">{{count}}</b></button><button class="icon-btn mobile-menu" @click="show('menu')" aria-label="Abrir menú"><ico n="menu"></ico></button></div>
-</div></header>
+</div><div v-if="route==='home'" class="route-meter" aria-hidden="true"><i></i></div></header>
 <main id="contenido" tabindex="-1">
 <div v-if="route==='home'">
 <section class="campaign-hero" aria-labelledby="campaign-title">
-<picture><source media="(max-width:650px)" srcset="/campaign/start-small.webp"><img src="/campaign/start.webp" alt="Una atleta toma impulso sobre la pista" width="1680" height="700" fetchpriority="high"></picture>
+<picture><source media="(max-width:650px)" srcset="/film/atlas-15-mobile.webp"><img src="/film/atlas-15.webp" alt="" width="1280" height="688" fetchpriority="high"></picture>
+<atlas-film source="/film/atlas-15.mp4" mobile="/film/atlas-15-mobile.mp4" :paused="paused" :jump="filmJump" @time="filmTime=$event" @attempt-blocked="videoBlocked=true"></atlas-film>
 <div class="hero-shade"></div><div class="track-light" aria-hidden="true"></div>
 <div class="wrap campaign-content"><div class="campaign-text"><span class="eyebrow"><i class="mark-lines"></i> ATLAS MARKET BY ATLAS CLUB</span>
 <h1 id="campaign-title">La evolución<br><em>nunca termina</em><span>.</span></h1>
 <p>La tienda deportiva que nace del entrenamiento de Atlas Club.</p>
 <div class="campaign-actions"><a class="solid" href="#/tienda">Explorar tienda <ico n="chev"></ico></a><button class="ghost-action" @click="goCollections">Ver colecciones <span aria-hidden="true">↓</span></button></div></div></div>
-<button class="motion-switch" @click="toggleMotion" :aria-pressed="paused" :aria-label="paused?'Activar animaciones':'Pausar animaciones'">{{paused?'▷':'Ⅱ'}}</button></section>
+<div class="cinema-bar wrap"><div class="cinema-cue"><span aria-hidden="true" class="film-cross">✳</span><span>PELÍCULA ATLAS</span><b>{{String(Math.floor(filmTime)).padStart(2,'0')}} / 15 s</b></div>
+<div class="cut-list" role="group" aria-label="Escenas del video de portada"><button v-for="(cut,i) in filmCuts" :key="cut" :aria-pressed="filmChapter===i" @click="seekFilm(i)"><i :style="{'--played':Math.max(0,Math.min(1,(filmTime-5*i)/5))}"></i>{{cut}}</button></div>
+<button class="film-play" @click="pressFilm" :aria-label="paused||videoBlocked?'Reproducir película':'Pausar película'"><i class="play-glyph" :class="{play:paused||videoBlocked}" aria-hidden="true"></i></button></div></section>
 <section class="wrap collections" id="colecciones"><div class="section-line"><h2>Colecciones<span>.</span></h2><a href="#/tienda" class="textlink">Ver tienda <ico n="chev"></ico></a></div>
-<div class="collection-posters"><a class="collection-poster" v-for="(c,i) in activeCollections" :key="c.id" :class="{'silver-poster':i%2===1,'has-scene':collectionCover(c)}" :href="'#/coleccion/'+c.id">
+<div class="collection-posters"><a class="collection-poster" v-for="(c,i) in activeCollections" :key="c.id" @pointermove="moveCollectionMark" :class="{'silver-poster':i%2===1,'has-scene':collectionCover(c)}" :href="'#/coleccion/'+c.id">
 <img v-if="collectionCover(c)" class="poster-scene" :src="collectionCover(c)" alt="" loading="lazy">
 <img v-else-if="poster(c)" :src="poster(c)" alt="" loading="lazy">
-<div class="poster-copy"><small>{{countIn(c)}} {{countIn(c)===1?'referencia':'referencias'}}</small><h3>{{c.name}}</h3><span>Explorar colección <b aria-hidden="true">↗</b></span></div></a></div>
+<span class="collection-mark" aria-hidden="true"><ico :n="collectionIcon(c.id)"></ico></span><div class="poster-copy"><small>{{countIn(c)}} {{countIn(c)===1?'referencia':'referencias'}}</small><h3>{{c.name}}</h3><span>Explorar colección <b aria-hidden="true">↗</b></span></div></a></div>
 <div class="next-collections" v-if="upcoming.length"><h3>Próximas colecciones</h3><div><a v-for="c in upcoming" :key="c.id" :href="'#/coleccion/'+c.id"><ico :n="collectionIcon(c.id)"></ico>{{c.name}}<span aria-hidden="true">↗</span></a></div></div></section>
 <section class="wrap home-products"><div class="section-line"><h2>En la tienda<span>.</span></h2><a href="#/tienda" class="textlink">Ver catálogo <ico n="chev"></ico></a></div><product-grid :products="available.slice(0,4)" @open="goProduct" @quick="quickAdd"></product-grid></section>
-<section class="club-feature"><div class="club-feature-photo"><img src="/campaign/club.webp" width="1080" height="720" alt="Un atleta ajusta los cordones antes de entrenar" loading="lazy"></div>
-<div class="club-feature-copy"><span class="eyebrow"><i class="mark-lines"></i> ATLAS CLUB</span><h2>Antes de la tienda,<br><em>el club.</em></h2>
-<p>Para Jorge Acevedo, todo empezó entrenando personas. Atlas Market nació de ese trabajo en Atlas Club y de lo que ocurre entre sesiones. Por eso la tienda irá creciendo con productos para cada momento del entrenamiento.</p>
-<a href="#/club" class="club-link">Conoce la historia <span aria-hidden="true">↗</span></a><div class="club-insignia" aria-hidden="true"></div></div></section>
-<section v-if="available.length>=2" class="wrap comparison" id="comparador"><div class="compare-intro"><span class="eyebrow"><i class="mark-lines"></i> GUÍA DE COMPRA</span><h2>Compara antes<br>de elegir<span>.</span></h2><p>Elige dos referencias y mira sus tamaños, sabores y precios lado a lado.</p></div>
-<div class="compare-pair"><article v-for="(p,i) in compareProducts" :key="i"><label :for="'compare-'+i">Producto {{i+1}}</label><select :id="'compare-'+i" :value="p.id" @change="selectCompare(i,$event.target.value)"><option v-for="option in available" :value="option.id">{{option.name}}</option></select>
-<a class="compare-pack" :href="'#/producto/'+p.id"><img :src="p.image||'/media/symbol.webp'" :alt="p.name" loading="lazy"></a>
-<dl><dt>Presentación</dt><dd>{{compareSizes(p)}}</dd><dt>Sabor</dt><dd>{{compareFlavors(p)}}</dd><dt>Precio</dt><dd>{{productPrice(p)}}</dd></dl><a class="textlink" :href="'#/producto/'+p.id">Ver producto <ico n="chev"></ico></a></article></div></section>
-<section class="wrap concierge"><div><h2>Antes de pedir<span>.</span></h2></div><div class="questions">
-<details><summary>¿Cómo confirmo mi pedido?</summary><p>Agrega tus productos, revisa el carrito y escribe tus datos de entrega. Al abrir WhatsApp encontrarás tu selección lista para enviarla a Atlas y acordar el pago.</p></details>
-<details><summary>¿Cuánto cuesta el envío a mi ciudad?</summary><p>El valor y el plazo dependen del destino. Comparte tu municipio y dirección con Atlas para confirmar cobertura y costo de envío antes del pago.</p></details>
-<details><summary>¿Puedo incluir un producto por cotizar?</summary><p>Sí. Puedes elegir el sabor y la cantidad, y combinarlo con productos que ya tengan precio. Atlas te confirmará el valor pendiente por WhatsApp.</p></details></div></section>
+<club-journal :paused="paused" @toggle-motion="toggleMotion"></club-journal>
+<section v-if="available.length>=2" class="spec-board" id="comparador" aria-labelledby="compare-title"><div class="wrap spec-inner">
+<header class="spec-head"><div><span class="eyebrow"><i class="mark-lines"></i> GUÍA DE COMPRA</span><h2 id="compare-title">Compara antes <em>de elegir.</em></h2></div><p>Elige dos referencias y la presentación de cada una para comparar sus etiquetas.</p></header>
+<div class="board-frame"><table><caption class="sr-only">Comparación de dos presentaciones de la tienda</caption><colgroup><col class="metric-col"><col><col></colgroup>
+<thead><tr><td class="board-origin"><span aria-hidden="true" class="match-icon">⇄</span><span>Ficha<br>comparativa</span></td>
+<th v-for="(p,i) in compareProducts" scope="col" :key="i"><div class="spec-product"><a :href="compareLink(i)" :aria-label="'Ver '+p.name"><img :src="compareChoices[i].image||p.image||'/media/symbol.webp'" alt="" loading="lazy"></a><small>{{p.brand}}</small><label :for="'compare-'+i" class="sr-only">Producto {{i+1}}</label><div class="field-choice"><span aria-hidden="true">{{p.name}} <b>⌄</b></span><select :id="'compare-'+i" :value="p.id" @change="selectCompare(i,$event.target.value)"><option v-for="option in available" :value="option.id">{{option.name}}</option></select></div>
+<label v-if="p.variants.length>1" class="variant-choice field-choice"><span aria-hidden="true">{{compareChoices[i].name}} <b>⌄</b></span><span class="sr-only">Presentación de {{p.name}}</span><select :value="compareChoices[i].id" @change="pickedVariants[p.id]=$event.target.value"><option v-for="v in p.variants" :value="v.id">{{v.name}}</option></select></label>
+<span v-else class="one-choice">{{compareChoices[i].name}}</span></div></th></tr></thead>
+<tbody><tr v-for="row in compareRows" :key="row.title"><th scope="row">{{row.title}}</th><td v-for="(value,i) in row.values" :key="i">{{value}}</td></tr></tbody>
+<tfoot><tr><td><span class="board-unit">COP</span></td><td v-for="(p,i) in compareProducts"><a class="spec-link" :href="compareLink(i)" :aria-label="'Ver ficha de '+p.name">Ver ficha ↗</a></td></tr></tfoot></table></div></div></section>
+<order-desk></order-desk>
 </div>
 <section class="wrap shop-page" v-else-if="route==='shop'&&(!routeId||currentCollection||!isReady)">
 <div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Tienda</span><template v-if="currentCollection"><span>/</span><span>{{currentCollection.name}}</span></template></div>
@@ -83,9 +86,10 @@ try {
 <div class="purchase"><div class="stepper"><button aria-label="Reducir cantidad" @click="qty=Math.max(1,qty-1)" :disabled="qty===1">−</button><span>{{qty}}</span><button aria-label="Aumentar cantidad" @click="qty=Math.min(99,qty+1)" :disabled="qty>=99">+</button></div><button class="solid" @click="add"><ico n="bag"></ico> Agregar al carrito</button></div>
 <div class="detail-note"><ico n="whatsapp"></ico><span>{{variant?.price==null?'Atlas confirmará el precio de esta presentación por WhatsApp.':'Envía tu selección por WhatsApp para coordinar pago y entrega con Atlas.'}}</span></div><div v-if="product.details" class="read-label"><details open><summary>Detalles del producto</summary><p>{{product.details}}</p></details><details v-if="product.preparation"><summary>Preparación</summary><p>{{product.preparation}}</p></details></div></div></div>
 </section>
-<section class="club-page club-story" v-else-if="route==='club'"><div class="wrap"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Atlas Club</span></div>
-<div class="story-lead"><div><span class="eyebrow"><i class="mark-lines"></i> QUIÉNES SOMOS</span><h1>Del club a tu<br><em>entrenamiento.</em></h1><p>Jorge Acevedo creó Atlas Club para acompañar a las personas que entrenan. Atlas Market es la tienda deportiva que nace de esa experiencia.</p><a href="#/tienda" class="solid">Explorar tienda <ico n="chev"></ico></a></div><img src="/campaign/club.webp" width="1080" height="720" alt="El momento de prepararse para entrenar"></div>
-<div class="club-stories"><article><h2>Nuestra esencia<span>.</span></h2><p>Hay quien empieza hoy y quien lleva años en la pista. Cada disciplina y cada forma de entrenar tienen un lugar en Atlas Club.</p></article><article><h2>La tienda que viene<span>.</span></h2><p>Empezamos con proteínas y creatinas. Las próximas colecciones de hidratación, vitaminas y accesorios amplían lo que podrás encontrar para tus entrenamientos.</p><button class="textlink" @click="goCollections">Explora las colecciones <ico n="chev"></ico></button></article></div></div></section>
+<div v-else-if="route==='club'"><div class="wrap"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Atlas Club</span></div></div><club-journal full :paused="paused" @toggle-motion="toggleMotion"></club-journal>
+<section class="wrap club-collections"><div class="club-collection-head"><span class="eyebrow">LA LÍNEA DEPORTIVA DEL CLUB</span><h2>Del club al <em>market.</em></h2></div>
+<div class="club-routes"><a v-for="c in [...activeCollections,...upcoming]" :href="'#/coleccion/'+c.id">
+<ico :n="collectionIcon(c.id)"></ico><strong>{{c.name}}</strong><small>{{c.status==='soon'?'Próximamente':countIn(c)+(countIn(c)===1?' referencia':' referencias')}}</small><span aria-hidden="true">↗</span></a></div></section></div>
 <section v-else class="wrap coming"><h1>{{isReady?'Página no disponible':'Cargando tienda…'}}</h1><a href="#/tienda">Volver a la tienda</a></section>
 <div v-if="loadError" class="error" role="alert">{{loadError}} <button @click="load">Volver a intentar</button></div>
 </main>
@@ -106,4 +110,4 @@ try {
 <template v-if="panel==='checkout'"><button class="back" @click="show('cart')">← Editar carrito</button><div class="review"><h3>Tu pedido</h3><div v-for="l in lines" :key="l.key"><span><b>{{l.qty}} × {{l.p.name}}</b><small>{{l.v.name}}</small></span><strong>{{l.v.price==null?'Por cotizar':money(l.v.price*l.qty)}}</strong></div></div><form class="order-form" @submit.prevent="checkout"><p>¿Dónde entregamos tu pedido? Atlas confirmará contigo el envío y la forma de pago.</p><label>Nombre completo<input required maxlength="100" autocomplete="name" v-model.trim="buyer.name"></label><label>Ciudad o municipio<input required maxlength="100" autocomplete="address-level2" v-model.trim="buyer.city"></label><label>Dirección de entrega<input required maxlength="180" autocomplete="street-address" v-model.trim="buyer.address"></label><label>Indicaciones de entrega <small>(opcional)</small><textarea maxlength="200" rows="2" v-model.trim="buyer.note"></textarea></label><div class="order-total">{{count}} {{count===1?'unidad':'unidades'}} · {{pricedLines?money(total):'Precio por cotizar'}}<small v-if="pending&&pricedLines"> + productos por cotizar</small></div><button class="solid wide" :disabled="checking"><ico n="whatsapp"></ico>{{checking?'Verificando pedido…':'Finalizar pedido por WhatsApp'}}</button><p class="muted">WhatsApp abrirá el mensaje listo para que lo revises y lo envíes.</p><p v-if="checkoutError" class="error" role="alert">{{checkoutError}}</p></form></template>
 </section></div></transition>
 <div class="sr-only" role="status" aria-live="polite">{{announcement}}</div>
-</div><noscript>Activa JavaScript para explorar la tienda. También puedes contactar a Atlas Market al +57 301 466 7381.</noscript><script src="/vendor/vue-3.5.13.min.js"></script><script src="/order.js"></script><script src="/app.js"></script></body></html>
+</div><noscript>Activa JavaScript para explorar la tienda. También puedes contactar a Atlas Market al +57 301 466 7381.</noscript><script src="/vendor/vue-3.5.13.min.js"></script><script src="/order.js"></script><script src="/editorial.js"></script><script src="/app.js"></script></body></html>

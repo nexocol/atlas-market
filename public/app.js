@@ -7,6 +7,8 @@ const paths={
  hidratacion:'<path d="M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13Z"/><path d="M8 15a4 4 0 0 0 4 4"/>',vitaminas:'<path d="m9 5-4 4a6.4 6.4 0 0 0 9 9l4-4a6.4 6.4 0 0 0-9-9Zm-2 3 9 9"/>',
  accesorios:'<path d="m5 8 4-4 11 11-4 4zM3 10l3 3m4 4 3 3M11 3l3 3m4 4 3 3"/>',mountain:'<path d="m2 20 10-16 10 16h-5l-5-8-5 8z"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',
  whatsapp:'<path d="M20.5 11.6a8.6 8.6 0 0 1-12.7 7.6L3.5 20.5l1.3-4.2a8.7 8.7 0 1 1 15.7-4.7Z"/><path d="M8.2 7.5c-.8.2-.8 1.3-.5 2.3 1 3 3.5 5.3 6.5 5.9 1.1.2 1.8-.3 2.1-1.1l.1-.6-2.4-1.2-.9 1c-1.4-.5-2.7-1.7-3.3-3l.8-1-1-2.2Z" fill="currentColor" stroke="none"/>',
+ shipping:'<path d="M2 5h12v12H2zM14 9h4l4 5v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+ ticket:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v2m0 2v2m0 2v2"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7m4-7v7"/>'
 };
 const Icon={props:['n'],computed:{shape(){return paths[this.n]||paths.grid}},template:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" v-html="shape"></svg>'};
@@ -24,12 +26,13 @@ const sizeOf=v=>v?.name.split(' · ')[0]||'';
 const flavorOf=v=>v?.name.split(' · ').slice(1).join(' · ')||'';
 const getBasket=()=>{try{const v=JSON.parse(localStorage.getItem('atlas-market-bag-v1')||'[]');return Array.isArray(v)?v.filter(l=>l&&typeof l.p==='string'&&typeof l.v==='string'&&Number.isInteger(l.qty)&&l.qty>0&&l.qty<=99):[]}catch{return []}};
 const wa=(text='Hola, Atlas Market. Quiero conocer sus productos deportivos.')=>'https://wa.me/573014667381?text='+encodeURIComponent(text);
-createApp({components:{Ico:Icon,ProductGrid:Grid},setup(){
+OrderDesk.components={Ico:Icon};
+createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk},setup(){
  const collections=ref([]),products=ref([]),isReady=ref(false),loadError=ref(''),revision=ref(0);
  const route=ref('home'),routeId=ref(''),brand=ref(''),sort=ref(''),variantId=ref(''),qty=ref(1),infoView=ref(false);
  const panel=ref(''),query=ref(''),searchInput=ref(null),dialog=ref(null),returnFocus=ref(null),announcement=ref(''),cart=ref(getBasket()),checking=ref(false),checkoutError=ref('');
  const buyer=ref({name:'',city:'',address:'',note:''});
- const paused=ref(document.documentElement.classList.contains('motion-paused'));
+ const paused=ref(document.documentElement.classList.contains('motion-paused') || (document.documentElement.dataset.motion!=='playing'&&(matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData)));
  function toggleMotion(){
    paused.value=!paused.value;
    document.documentElement.classList.toggle('motion-paused',paused.value);
@@ -38,6 +41,18 @@ createApp({components:{Ico:Icon,ProductGrid:Grid},setup(){
  function backToTop(){
    window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||paused.value?'instant':'smooth'});
    document.querySelector('.top a')?.focus({preventScroll:true});
+ }
+ const filmCuts=['Zancada','Pista','Impulso'];
+ const filmJump=ref(null),filmTime=ref(0),videoBlocked=ref(false);
+ const filmChapter=computed(()=>Math.max(0,Math.min(2,Math.floor(filmTime.value/5))));
+ function seekFilm(index){
+   if(paused.value)toggleMotion();
+   videoBlocked.value=false;
+   filmTime.value=index*5;filmJump.value={at:index*5};
+ }
+ function pressFilm(){
+   if(!paused.value&&videoBlocked.value){seekFilm(filmChapter.value);return}
+   videoBlocked.value=false;toggleMotion();
  }
  const compared=ref([]);
  const compareProducts=computed(()=>{
@@ -53,8 +68,21 @@ createApp({components:{Ico:Icon,ProductGrid:Grid},setup(){
    if(id===pair[1-index])pair[1-index]=pair[index];
    pair[index]=id;compared.value=pair;
  }
- const compareSizes=p=>[...new Set(p.variants.map(sizeOf))].join(' / ');
- const compareFlavors=p=>[...new Set(p.variants.map(flavorOf).filter(Boolean))].join(' / ')||'Sin especificar';
+ const pickedVariants=ref({});
+ const compareChoices=computed(()=>compareProducts.value.map(p=>p.variants.find(v=>v.id===pickedVariants.value[p.id])||p.variants[0]));
+ function compareLink(i){return '#/producto/'+compareProducts.value[i].id+'?variante='+encodeURIComponent(compareChoices.value[i].id)}
+ const compareRows=computed(()=>{
+   const unknown='Por confirmar';
+   const row=(title,read)=>({title,values:compareChoices.value.map(read)});
+   return [row('Peso neto',v=>v.netWeightG?v.netWeightG+' g':unknown),row('Porciones por envase',v=>v.servings||unknown),
+     row('Sabor',v=>flavorOf(v)||unknown),row('Precio del envase',v=>v.price==null?'Por cotizar':money(v.price)),
+     row('Precio aprox. por porción',v=>v.price&&v.servings?money(Math.round(v.price/v.servings)):unknown)];
+ });
+ function moveCollectionMark(event){
+   if(event.pointerType!=='mouse'||paused.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const card=event.currentTarget,box=card.getBoundingClientRect();
+   card.style.setProperty('--mark-x',(event.clientX-box.left)+'px');card.style.setProperty('--mark-y',(event.clientY-box.top)+'px');
+ }
  function collectionCover(c){return products.value.find(p=>p.collection===c.id&&p.gallery?.[0])?.gallery[0].src}
 
  const activeCollections=computed(()=>collections.value.filter(c=>c.status==='active'));
@@ -109,7 +137,7 @@ createApp({components:{Ico:Icon,ProductGrid:Grid},setup(){
  const total=computed(()=>lines.value.reduce((s,l)=>s+(l.v.price||0)*l.qty,0));const pricedLines=computed(()=>lines.value.some(l=>l.v.price!=null));const pending=computed(()=>lines.value.some(l=>l.v.price==null));
  const count=computed(()=>lines.value.reduce((n,l)=>n+l.qty,0));const panelTitle=computed(()=>({cart:'Tu carrito',checkout:'Datos de entrega',search:'Buscar',menu:'Menú',zoom:'Imagen de producto'}[panel.value]||''));
  async function load(){try{const res=await fetch('/api/catalog',{cache:'no-store'});if(!res.ok)throw Error();const v=await res.json();collections.value=v.data.collections;products.value=v.data.products;revision.value=v.revision;isReady.value=true;loadError.value='';return true}catch{loadError.value='No se pudo cargar el catálogo.';return false}}
- function syncRoute(){const parts=location.hash.replace(/^#\/?/,'').split('/');routeId.value=parts[1]||'';route.value=({tienda:'shop',coleccion:'shop',producto:'product',club:'club','':'home'})[parts[0]]||'missing';brand.value='';sort.value='';photoIndex.value=0;infoView.value=false;variantId.value='';qty.value=1;if(panel.value)close(false);window.scrollTo(0,0)}
+ function syncRoute(){const [pathname,queryString]=location.hash.replace(/^#\/?/,'').split('?');const parts=pathname.split('/');routeId.value=parts[1]||'';route.value=({tienda:'shop',coleccion:'shop',producto:'product',club:'club','':'home'})[parts[0]]||'missing';brand.value='';sort.value='';photoIndex.value=0;infoView.value=false;variantId.value=new URLSearchParams(queryString).get('variante')||'';qty.value=1;if(panel.value)close(false);window.scrollTo(0,0)}
  watch([route,product,currentCollection],()=>{const piece=product.value?.name||currentCollection.value?.name||({shop:'Tienda deportiva',club:'Atlas Club'}[route.value]);document.title=piece?piece+' | Atlas Market':'Atlas Market by Atlas Club | Tienda deportiva'});
  watch(cart,v=>{try{localStorage.setItem('atlas-market-bag-v1',JSON.stringify(v))}catch{}},{deep:true});
  function show(name){if(!panel.value)returnFocus.value=document.activeElement;panel.value=name;document.body.classList.add('locked');nextTick(()=>{const target=name==='search'?searchInput.value:dialog.value;target?.focus()})}
@@ -134,5 +162,5 @@ createApp({components:{Ico:Icon,ProductGrid:Grid},setup(){
  function tilt(e){if(e.pointerType!=='mouse'||infoView.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--tilt',((e.clientX-b.left)/b.width-.5)*7+'deg')}
  function clearTilt(e){e.currentTarget.style.setProperty('--tilt','0deg')}
  onMounted(()=>{syncRoute();window.addEventListener('hashchange',syncRoute);load()});onUnmounted(()=>window.removeEventListener('hashchange',syncRoute));
- return {route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,toggleMotion,backToTop,compareProducts,selectCompare,compareSizes,compareFlavors,collectionCover,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
+ return {filmCuts,filmJump,filmTime,filmChapter,videoBlocked,seekFilm,pressFilm,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,toggleMotion,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,moveCollectionMark,collectionCover,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
 }}).mount('#app');
