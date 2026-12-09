@@ -55,12 +55,17 @@ function validateCatalog(data) {
         photo(image.src);photo(image.thumb);stringField(image.label,100);
       }
     }
-    for(const v of p.variants){stringField(v.name,140);photo(v.image);photo(v.back);if(v.price!==null&&(!Number.isSafeInteger(v.price)||v.price<1||v.price>999999999))reject('Ingresa un precio válido en COP o déjalo en blanco para cotizar.');}}
+    for(const v of p.variants){stringField(v.name,140);photo(v.image);photo(v.back);
+      for(const field of ['netWeightG','servings']){
+        if(v[field]!=null&&(!Number.isSafeInteger(v[field])||v[field]<1||v[field]>1000000))reject('El peso y las porciones deben ser números enteros positivos.');
+      }
+      if(v.price!==null&&(!Number.isSafeInteger(v.price)||v.price<1||v.price>999999999))reject('Ingresa un precio válido en COP o déjalo en blanco para cotizar.');}}
 }
 async function catalogState(db){
   const row=await db.prepare('SELECT revision,data FROM catalog WHERE id=1').first();
   const data=row?JSON.parse(row.data):structuredClone(seed);
   for(const product of data.products){
+    for(const variant of product.variants)applyLabelFacts(product.id,variant);
     if(product.gallery===undefined)product.gallery=campaignGallery(product.id);
   }
   return {revision:row?.revision||0,data};
