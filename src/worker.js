@@ -47,7 +47,7 @@ function validateCatalog(data) {
   const photo=s=>{if(s&&!/^\/(?:(?:media|gallery)\/[a-zA-Z0-9_-]+\.webp|api\/photos\/[a-f0-9-]{36})$/.test(s))reject('Imagen no válida.')};
   const collections=unique(data.collections);unique(data.products);
   for(const c of data.collections){stringField(c.name,100);if(!['active','soon'].includes(c.status))reject('Estado no válido.')}
-  for(const p of data.products){stringField(p.name,140);stringField(p.brand,100,false);stringField(p.description,2200,false);if(p.details)stringField(p.details,1800);if(p.preparation)stringField(p.preparation,900);photo(p.image);photo(p.back);if(!collections.has(p.collection)||!Array.isArray(p.variants)||!p.variants.length||p.variants.length>70)reject('Cada producto necesita colección y presentación.');unique(p.variants);
+  for(const p of data.products){stringField(p.name,140);stringField(p.brand,100,false);stringField(p.description,2200,false);if(p.details)stringField(p.details,1800);if(p.preparation)stringField(p.preparation,900);if(p.benefits)stringField(p.benefits,1000);if(p.audience)stringField(p.audience,1000);photo(p.image);photo(p.back);if(!collections.has(p.collection)||!Array.isArray(p.variants)||!p.variants.length||p.variants.length>70)reject('Cada producto necesita colección y presentación.');unique(p.variants);
     if(p.gallery!==undefined){
       if(!Array.isArray(p.gallery)||p.gallery.length>12)reject('La galería admite hasta 12 fotos.');
       for(const image of p.gallery){
@@ -66,6 +66,9 @@ async function catalogState(db){
   const data=row?JSON.parse(row.data):structuredClone(seed);
   for(const product of data.products){
     for(const variant of product.variants)applyLabelFacts(product.id,variant);
+    const copy=guideCopy[product.id];
+    if(copy && product.benefits===undefined)product.benefits=copy.benefits;
+    if(copy && product.audience===undefined)product.audience=copy.audience;
     if(product.gallery===undefined)product.gallery=campaignGallery(product.id);
   }
   return {revision:row?.revision||0,data};

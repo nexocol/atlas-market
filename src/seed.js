@@ -57,3 +57,23 @@ const labelNotes={
   'platinum':'Creatina monohidratada por porción | 5 g\nTamaño de la porción | 5 g\nIngredientes | Creatina monohidratada micronizada',
   'on-powder':'Creatina monohidratada por porción | 5 g\nTamaño de la porción | 5 g\nIngredientes | Creatina monohidratada'
 };
+
+// Original catalog copy is also available to installations with saved catalogs.
+const guideCopy={
+  'nitro-tech':{
+    benefits:'Proteína de suero y creatina en un solo batido.\nLa proteína ayuda a cubrir la ingesta diaria de quienes entrenan fuerza.',
+    audience:'Para quienes prefieren combinar proteína y creatina en la misma porción.\nSi buscas una proteína de suero con sabor, puedes elegir entre chocolate y vainilla.'
+  },
+  platinum:{
+    benefits:'Una fórmula de un solo ingrediente que puedes añadir a tu bebida habitual.\nEl polvo sin sabor permite mantener el sabor de tu mezcla.',
+    audience:'Para quienes buscan creatina monohidratada sin sabor.\nUna opción si prefieres elegir tu proteína y tu creatina por separado.'
+  },
+  'on-powder':{
+    benefits:'Creatina micronizada en polvo que puedes mezclar con agua o con un batido.\nLos dos tamaños mantienen la misma cantidad de creatina por porción.',
+    audience:'Para quienes quieren añadir creatina a una bebida que ya toman.\nPuedes comparar el rendimiento de los dos envases antes de elegir.'
+  },
+  iso100:{
+    benefits:'Aporta proteína de suero en un batido con sabor a Cookies & Cream.\nCombina proteína de suero aislada e hidrolizada.',
+    audience:'Para quienes buscan complementar su alimentación con proteína de suero.\nSi prefieres un batido con sabor a galleta y crema, esta es la referencia del catálogo.'
+  }
+};
