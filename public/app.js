@@ -1,5 +1,7 @@
 const {createApp,ref,computed,watch,onMounted,onUnmounted,nextTick}=Vue;
 const paths={
+ down:'<path d="m5 9 7 7 7-7" stroke-width="2.3"/>',
+ sheet:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>',
  arrow:'<path d="M5 19 19 5M6 5h13v13"/>',
  heart:'<path d="M20.7 5.3a5 5 0 0 0-7.1 0L12 6.9l-1.6-1.6a5 5 0 0 0-7.1 7.1L12 21l8.7-8.6a5 5 0 0 0 0-7.1z"/>',
  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.9" r="1" fill="currentColor" stroke="none"/>',
@@ -32,13 +34,40 @@ const flavorOf=v=>v?.name.split(' · ').slice(1).join(' · ')||'';
 const getBasket=()=>{try{const v=JSON.parse(localStorage.getItem('atlas-market-bag-v1')||'[]');return Array.isArray(v)?v.filter(l=>l&&typeof l.p==='string'&&typeof l.v==='string'&&Number.isInteger(l.qty)&&l.qty>0&&l.qty<=99):[]}catch{return []}};
 const wa=(text='Hola, Atlas Market. Quiero conocer sus productos deportivos.')=>'https://wa.me/573014667381?text='+encodeURIComponent(text);
 OrderDesk.components={Ico:Icon};
-createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk},setup(){
+ClubJournal.components.Ico=Icon;
+createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk,CourseMeter},setup(){
  const collections=ref([]),products=ref([]),isReady=ref(false),loadError=ref(''),revision=ref(0);
  const route=ref('home'),routeId=ref(''),brand=ref(''),sort=ref(''),variantId=ref(''),qty=ref(1),infoView=ref(false);
  const panel=ref(''),query=ref(''),searchInput=ref(null),dialog=ref(null),returnFocus=ref(null),announcement=ref(''),cart=ref(getBasket()),checking=ref(false),checkoutError=ref('');
- const socialRoot=ref(null);
- function outsideContact(event){if(!socialRoot.value?.contains(event.target))socialOpen.value=false}
- const directPick=ref(null),socialOpen=ref(false),favOnly=ref(false);
+ const socialRoot=ref(null),contactToggle=ref(null),socialOpen=ref(false);
+ const directPick=ref(null),favOnly=ref(false);
+ let contactPinned=false,leaveTimer;
+ function dismissContact(restoreFocus=false){
+   clearTimeout(leaveTimer);
+   contactPinned=false;
+   socialOpen.value=false;
+   if(restoreFocus)contactToggle.value?.focus({preventScroll:true});
+ }
+ function contactEnter(event){
+   if(event.pointerType!=='mouse')return;
+   clearTimeout(leaveTimer);
+   socialOpen.value=true;
+ }
+ function contactLeave(event){
+   if(event.pointerType!=='mouse'||contactPinned||socialRoot.value?.contains(document.activeElement))return;
+   clearTimeout(leaveTimer);
+   leaveTimer=setTimeout(()=>dismissContact(),140);
+ }
+ function contactFocusOut(event){
+   if(!socialRoot.value?.contains(event.relatedTarget))dismissContact();
+ }
+ function toggleContact(){
+   clearTimeout(leaveTimer);
+   if(contactPinned){dismissContact();return}
+   contactPinned=true;
+   socialOpen.value=true;
+ }
+ function outsideContact(event){if(!socialRoot.value?.contains(event.target))dismissContact()}
  let storedFavorites=[];
  try{const saved=JSON.parse(localStorage.getItem('atlas-favoritos')||'[]');if(Array.isArray(saved))storedFavorites=saved.filter(id=>typeof id==='string')}catch{}
  const favorites=ref(storedFavorites);
@@ -83,13 +112,15 @@ createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk
      row('Sabor',v=>flavorOf(v)||unknown),row('Precio del envase',v=>v.price==null?'Por cotizar':money(v.price)),
      row('Precio aprox. por porción',v=>v.price&&v.servings?money(Math.round(v.price/v.servings)):unknown)];
  });
- function moveCollectionMark(event){
-   if(event.pointerType!=='mouse'||paused.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const card=event.currentTarget,box=card.getBoundingClientRect();
-   card.style.setProperty('--mark-x',(event.clientX-box.left)+'px');card.style.setProperty('--mark-y',(event.clientY-box.top)+'px');
+ function variantChip(product,variant){
+   const sizes=product.variants.map(sizeOf);
+   if(new Set(sizes).size===sizes.length)return sizeOf(variant);
+   const flavors=product.variants.map(flavorOf);
+   return flavors.every(Boolean)&&new Set(flavors).size===flavors.length?flavorOf(variant):variant.name;
  }
- function collectionCover(c){return products.value.find(p=>p.collection===c.id&&p.gallery?.[0])?.gallery[0].src}
-
+ function collectionPhotos(c){return products.value.find(p=>p.collection===c.id&&p.gallery?.length)?.gallery||[]}
+ function collectionCover(c){return collectionPhotos(c)[0]?.src}
+ function collectionAlternate(c){return collectionPhotos(c)[2]?.src}
  const activeCollections=computed(()=>collections.value.filter(c=>c.status==='active'));
  const upcoming=computed(()=>collections.value.filter(c=>c.status==='soon'));
  const poster=c=>products.value.find(p=>p.collection===c.id&&p.image)?.image;
@@ -161,10 +192,10 @@ createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk
  const total=computed(()=>lines.value.reduce((s,l)=>s+(l.v.price||0)*l.qty,0));const pricedLines=computed(()=>lines.value.some(l=>l.v.price!=null));const pending=computed(()=>lines.value.some(l=>l.v.price==null));
  const count=computed(()=>lines.value.reduce((n,l)=>n+l.qty,0));const panelTitle=computed(()=>({cart:'Tu carrito',checkout:'Datos de entrega',search:'Buscar',menu:'Menú',zoom:'Imagen de producto'}[panel.value]||''));
  async function load(){try{const res=await fetch('/api/catalog',{cache:'no-store'});if(!res.ok)throw Error();const v=await res.json();collections.value=v.data.collections;products.value=v.data.products;revision.value=v.revision;isReady.value=true;loadError.value='';return true}catch{loadError.value='No se pudo cargar el catálogo.';return false}}
- function syncRoute(){const [pathname,queryString]=location.hash.replace(/^#\/?/,'').split('?');const parts=pathname.split('/');routeId.value=parts[1]||'';route.value=({tienda:'shop',coleccion:'shop',producto:'product',club:'club',legal:'legal','':'home'})[parts[0]]||'missing';brand.value='';sort.value='';favOnly.value=false;socialOpen.value=false;photoIndex.value=0;infoView.value=false;variantId.value=new URLSearchParams(queryString).get('variante')||'';qty.value=1;if(panel.value)close(false);window.scrollTo(0,0)}
+ function syncRoute(){const [pathname,queryString]=location.hash.replace(/^#\/?/,'').split('?');const parts=pathname.split('/');routeId.value=parts[1]||'';route.value=({tienda:'shop',coleccion:'shop',producto:'product',club:'club',legal:'legal','':'home'})[parts[0]]||'missing';brand.value='';sort.value='';favOnly.value=false;dismissContact();photoIndex.value=0;infoView.value=false;variantId.value=new URLSearchParams(queryString).get('variante')||'';qty.value=1;if(panel.value)close(false);window.scrollTo(0,0)}
  watch([route,product,currentCollection,policy],()=>{const piece=policy.value?.title||product.value?.name||currentCollection.value?.name||({shop:'Tienda deportiva',club:'Atlas Club'}[route.value]);document.title=piece?piece+' | Atlas Market':'Atlas Market by Atlas Club | Tienda deportiva'});
  watch(cart,v=>{try{localStorage.setItem('atlas-market-bag-v1',JSON.stringify(v))}catch{}},{deep:true});
- function show(name){socialOpen.value=false;if(!panel.value)returnFocus.value=document.activeElement;panel.value=name;document.body.classList.add('locked');nextTick(()=>{const target=name==='search'?searchInput.value:dialog.value;target?.focus()})}
+ function show(name){dismissContact();if(!panel.value)returnFocus.value=document.activeElement;panel.value=name;document.body.classList.add('locked');nextTick(()=>{const target=name==='search'?searchInput.value:dialog.value;target?.focus()})}
  function close(restore=true){directPick.value=null;panel.value='';document.body.classList.remove('locked');if(restore)nextTick(()=>returnFocus.value?.focus?.());}
  function trap(e){if(panel.value==='zoom'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advancePhoto(e.key==='ArrowLeft'?-1:1);return}if(e.key==='Escape'){close();return}if(e.key!=='Tab')return;const list=[...dialog.value.querySelectorAll('a[href],button:not(:disabled),input,textarea,select,[tabindex="0"]')].filter(x=>x.offsetParent!==null);if(!list.length){e.preventDefault();return}if(e.shiftKey&&(document.activeElement===list[0]||document.activeElement===dialog.value)){e.preventDefault();list.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus()}}
  function openSearch(){query.value='';show('search')}
@@ -185,6 +216,6 @@ createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk
    window.location.assign(wa(message));}finally{checking.value=false}}
  function tilt(e){if(e.pointerType!=='mouse'||infoView.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--tilt',((e.clientX-b.left)/b.width-.5)*7+'deg')}
  function clearTilt(e){e.currentTarget.style.setProperty('--tilt','0deg')}
- onMounted(()=>{document.addEventListener('pointerdown',outsideContact);syncRoute();window.addEventListener('hashchange',syncRoute);load()});onUnmounted(()=>{window.removeEventListener('hashchange',syncRoute);document.removeEventListener('pointerdown',outsideContact)});
- return {socialRoot,storePolicies,related,nutrition,sourceLinks,policy,socialOpen,favorites,favOnly,saveFavorite,buyDirect,directPick,purchaseLines,purchaseCount,purchaseTotal,purchasePending,purchasePriced,startBasketCheckout,videoBlocked,playRequest,pressFilm,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,toggleMotion,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,moveCollectionMark,collectionCover,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
+ onMounted(()=>{document.addEventListener('pointerdown',outsideContact);syncRoute();window.addEventListener('hashchange',syncRoute);load()});onUnmounted(()=>{clearTimeout(leaveTimer);window.removeEventListener('hashchange',syncRoute);document.removeEventListener('pointerdown',outsideContact)});
+ return {socialRoot,contactToggle,dismissContact,contactEnter,contactLeave,contactFocusOut,toggleContact,storePolicies,related,nutrition,sourceLinks,policy,socialOpen,favorites,favOnly,saveFavorite,buyDirect,directPick,purchaseLines,purchaseCount,purchaseTotal,purchasePending,purchasePriced,startBasketCheckout,videoBlocked,playRequest,pressFilm,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,toggleMotion,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,variantChip,collectionCover,collectionAlternate,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
 }}).mount('#app');
