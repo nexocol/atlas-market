@@ -2,6 +2,7 @@ const {createApp,ref,computed,watch,onMounted,onUnmounted,nextTick}=Vue;
 const paths={
  down:'<path d="m5 9 7 7 7-7" stroke-width="2.3"/>',
  sheet:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+ payment:'<rect x="2" y="5" width="20" height="15" rx="3"/><path d="M3 10h18M6 16h4"/>',
  arrow:'<path d="M5 19 19 5M6 5h13v13"/>',
  heart:'<path d="M20.7 5.3a5 5 0 0 0-7.1 0L12 6.9l-1.6-1.6a5 5 0 0 0-7.1 7.1L12 21l8.7-8.6a5 5 0 0 0 0-7.1z"/>',
  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.9" r="1" fill="currentColor" stroke="none"/>',
@@ -33,12 +34,21 @@ const sizeOf=v=>v?.name.split(' · ')[0]||'';
 const flavorOf=v=>v?.name.split(' · ').slice(1).join(' · ')||'';
 const getBasket=()=>{try{const v=JSON.parse(localStorage.getItem('atlas-market-bag-v1')||'[]');return Array.isArray(v)?v.filter(l=>l&&typeof l.p==='string'&&typeof l.v==='string'&&Number.isInteger(l.qty)&&l.qty>0&&l.qty<=99):[]}catch{return []}};
 const wa=(text='Hola, Atlas Market. Quiero conocer sus productos deportivos.')=>'https://wa.me/573014667381?text='+encodeURIComponent(text);
+for(const item of [SiteNavigation,MotionRibbon,ProductGuide])item.components={...item.components,Ico:Icon};
 OrderDesk.components={Ico:Icon};
 ClubJournal.components.Ico=Icon;
-createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk,CourseMeter},setup(){
+createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk,AtlasSign,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
  const collections=ref([]),products=ref([]),isReady=ref(false),loadError=ref(''),revision=ref(0);
  const route=ref('home'),routeId=ref(''),brand=ref(''),sort=ref(''),variantId=ref(''),qty=ref(1),infoView=ref(false);
  const panel=ref(''),query=ref(''),searchInput=ref(null),dialog=ref(null),returnFocus=ref(null),announcement=ref(''),cart=ref(getBasket()),checking=ref(false),checkoutError=ref('');
+ const homeSection=ref('Portada');
+ const activeNav=computed(()=>{
+   if(route.value==='home')return homeSection.value==='Colecciones'?'collections':'home';
+   if(route.value==='shop'&&routeId.value)return 'collections';
+   if(route.value==='product'||route.value==='shop')return 'shop';
+   return route.value;
+ });
+ function goHome(){if(route.value==='home')backToTop()}
  const socialRoot=ref(null),contactToggle=ref(null),socialOpen=ref(false);
  const directPick=ref(null),favOnly=ref(false);
  let contactPinned=false,leaveTimer;
@@ -144,6 +154,17 @@ createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk
  const nutrition=computed(()=>(variant.value?.nutrition||'').split('\n').filter(x=>x.trim()).map(line=>{
     const parts=line.split('|');return {label:parts[0].trim(),value:parts.slice(1).join('|').trim()};
  }));
+ const brandItems=computed(()=>[...new Set(available.value.map(p=>p.brand).filter(Boolean))].map(name=>({
+   name,image:brandLogos[name.toLowerCase()],link:'#/tienda?marca='+encodeURIComponent(name)
+ })));
+ const formulaFacts=computed(()=>{
+   const values=nutrition.value.filter(row=>row.value&&/por porci[oó]n/i.test(row.label)).slice(0,2).map(row=>({
+     label:row.label.replace(/ monohidratada/i,'').replace(/ por porción/i,' / porción'),value:row.value,icon:/creatina/i.test(row.label)?'⚡':'💪'
+   }));
+   if(variant.value?.servings)values.push({label:'Porciones',value:variant.value.servings,icon:'🥄'});
+   if(variant.value?.netWeightG&&values.length<3)values.push({label:'Peso neto',value:variant.value.netWeightG+' g',icon:'📦'});
+   return values;
+ });
  const sourceLinks={'iso100':'https://dymatize.com/products/iso100-cookies-cream','nitro-tech':'https://www.muscletech.com/products/nitro-tech','platinum':'https://www.muscletech.com/products/platinum-100-creatine','on-powder':'https://www.optimumnutrition.com/en-us/products/creatine-monohydrate-micronized-powder'};
  const photoIndex=ref(0);
  const labelPhoto=computed(()=>{const src=variant.value?.back||product.value?.back;return product.value?.id==='iso100'&&src==='/media/iso-info.webp'?'':src});
@@ -192,7 +213,7 @@ createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk
  const total=computed(()=>lines.value.reduce((s,l)=>s+(l.v.price||0)*l.qty,0));const pricedLines=computed(()=>lines.value.some(l=>l.v.price!=null));const pending=computed(()=>lines.value.some(l=>l.v.price==null));
  const count=computed(()=>lines.value.reduce((n,l)=>n+l.qty,0));const panelTitle=computed(()=>({cart:'Tu carrito',checkout:'Datos de entrega',search:'Buscar',menu:'Menú',zoom:'Imagen de producto'}[panel.value]||''));
  async function load(){try{const res=await fetch('/api/catalog',{cache:'no-store'});if(!res.ok)throw Error();const v=await res.json();collections.value=v.data.collections;products.value=v.data.products;revision.value=v.revision;isReady.value=true;loadError.value='';return true}catch{loadError.value='No se pudo cargar el catálogo.';return false}}
- function syncRoute(){const [pathname,queryString]=location.hash.replace(/^#\/?/,'').split('?');const parts=pathname.split('/');routeId.value=parts[1]||'';route.value=({tienda:'shop',coleccion:'shop',producto:'product',club:'club',legal:'legal','':'home'})[parts[0]]||'missing';brand.value='';sort.value='';favOnly.value=false;dismissContact();photoIndex.value=0;infoView.value=false;variantId.value=new URLSearchParams(queryString).get('variante')||'';qty.value=1;if(panel.value)close(false);window.scrollTo(0,0)}
+ function syncRoute(){const [pathname,queryString]=location.hash.replace(/^#\/?/,'').split('?');const parts=pathname.split('/');routeId.value=parts[1]||'';route.value=({tienda:'shop',coleccion:'shop',producto:'product',club:'club',legal:'legal','':'home'})[parts[0]]||'missing';const params=new URLSearchParams(queryString);brand.value=route.value==='shop'?params.get('marca')||'':'';homeSection.value='Portada';sort.value='';favOnly.value=false;dismissContact();photoIndex.value=0;infoView.value=false;variantId.value=new URLSearchParams(queryString).get('variante')||'';qty.value=1;if(panel.value)close(false);window.scrollTo(0,0)}
  watch([route,product,currentCollection,policy],()=>{const piece=policy.value?.title||product.value?.name||currentCollection.value?.name||({shop:'Tienda deportiva',club:'Atlas Club'}[route.value]);document.title=piece?piece+' | Atlas Market':'Atlas Market by Atlas Club | Tienda deportiva'});
  watch(cart,v=>{try{localStorage.setItem('atlas-market-bag-v1',JSON.stringify(v))}catch{}},{deep:true});
  function show(name){dismissContact();if(!panel.value)returnFocus.value=document.activeElement;panel.value=name;document.body.classList.add('locked');nextTick(()=>{const target=name==='search'?searchInput.value:dialog.value;target?.focus()})}
@@ -217,5 +238,5 @@ createApp({components:{Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,OrderDesk
  function tilt(e){if(e.pointerType!=='mouse'||infoView.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--tilt',((e.clientX-b.left)/b.width-.5)*7+'deg')}
  function clearTilt(e){e.currentTarget.style.setProperty('--tilt','0deg')}
  onMounted(()=>{document.addEventListener('pointerdown',outsideContact);syncRoute();window.addEventListener('hashchange',syncRoute);load()});onUnmounted(()=>{clearTimeout(leaveTimer);window.removeEventListener('hashchange',syncRoute);document.removeEventListener('pointerdown',outsideContact)});
- return {socialRoot,contactToggle,dismissContact,contactEnter,contactLeave,contactFocusOut,toggleContact,storePolicies,related,nutrition,sourceLinks,policy,socialOpen,favorites,favOnly,saveFavorite,buyDirect,directPick,purchaseLines,purchaseCount,purchaseTotal,purchasePending,purchasePriced,startBasketCheckout,videoBlocked,playRequest,pressFilm,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,toggleMotion,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,variantChip,collectionCover,collectionAlternate,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
+ return {homeSection,activeNav,goHome,brandItems,formulaFacts,socialRoot,contactToggle,dismissContact,contactEnter,contactLeave,contactFocusOut,toggleContact,storePolicies,related,nutrition,sourceLinks,policy,socialOpen,favorites,favOnly,saveFavorite,buyDirect,directPick,purchaseLines,purchaseCount,purchaseTotal,purchasePending,purchasePriced,startBasketCheckout,videoBlocked,playRequest,pressFilm,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,toggleMotion,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,variantChip,collectionCover,collectionAlternate,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
 }}).mount('#app');

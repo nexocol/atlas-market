@@ -171,21 +171,6 @@
 .footer-contact svg {transition: transform .18s;}
 .market-footer .footer-service a:hover,.policy-nav a:hover {text-decoration: underline; text-underline-offset: 4px;}
 
-/* The curved lanes echo the running track and the point of the Atlas mark. */
-.course-strip,.course-rail {pointer-events: none; opacity: 0; transition: opacity .2s;}
-.course-strip {position: absolute; inset: auto 0 -2px; height: 3px; background: #d6e4e9;}
-.course-strip i {position: absolute; inset: 0 auto 0 0; width: var(--travel); background: linear-gradient(90deg,#244f6d,#87b8c9);}
-.course-strip b {position: absolute; top: -4px; left: clamp(5px,var(--travel),calc(100% - 7px)); width: 12px; height: 11px; transform: translateX(-50%); background: #24536c; mask: url('/media/symbol.webp') center/contain no-repeat;}
-.course-rail {display: none;}
-.course-strip.running {opacity: 1;}
-@media (min-width:1180px) {
-  .course-strip.running {opacity: 0;}
-  .course-rail {display: block; position: fixed; left: max(6px,calc((100vw - 1560px)/2)); top: 50%; z-index: 6; width: 27px; height: 150px; transform: translateY(-50%); border: 1px solid #8ca6b342; border-radius: 24px; background: #e8f1f3de; color: #31576c; backdrop-filter: blur(8px);}
-  .course-rail svg {height: 100%; width: 100%; display: block;}
-  .course-rail.running {opacity: 1;}
-}
-body.locked .course-rail {opacity: 0;}
-
 /* The same diagonal cut appears in the hero CTA and the photographic contact sheets. */
 .cover-track {position:absolute; inset: 12% auto -26% -12%; width: 44%; border-radius: 50%; transform: rotate(-26deg); border:1px solid #61839740; box-shadow: 0 0 0 7px #dfebef,0 0 0 8px #688da138,0 0 0 15px #e6eef0,0 0 0 16px #688da138,0 0 0 24px #e6eef0,0 0 0 25px #688da138;}
 .cover-bottom .cover-cta {
@@ -314,8 +299,7 @@ body.locked .course-rail {opacity: 0;}
   .match-info .select-display strong {display:block;padding-top:6px;}
 }
 @media (prefers-reduced-motion:reduce) {
-  .contact-buoy *,.cover-cta *,.footer-contact svg,.collection-poster *,.collection-poster::after,.club-ctas a,.match-stage img,.course-strip,.course-rail {animation:none!important;transition:none!important;}
-  .course-rail,.course-strip {display:none;}
+  .contact-buoy *,.cover-cta *,.footer-contact svg,.collection-poster *,.collection-poster::after,.club-ctas a,.match-stage img {animation:none!important;transition:none!important;}
 }
 .motion-paused :is(.contact-buoy *,.cover-cta *,.collection-poster *,.club-ctas a,.match-stage img) {animation:none!important;transition:none!important;}
 
