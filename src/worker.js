@@ -68,7 +68,9 @@ async function catalogState(db){
     for(const variant of product.variants)applyLabelFacts(product.id,variant);
     const copy=guideCopy[product.id];
     if(copy && product.benefits===undefined)product.benefits=copy.benefits;
-    if(copy && product.audience===undefined)product.audience=copy.audience;
+    if(copy && (product.audience===undefined || product.audience===copy.audience)){
+      product.audience=[...copy.profiles,copy.audience].join('\n');
+    }
     if(product.gallery===undefined)product.gallery=campaignGallery(product.id);
   }
   return {revision:row?.revision||0,data};

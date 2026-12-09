@@ -62,18 +62,22 @@ const labelNotes={
 const guideCopy={
   'nitro-tech':{
     benefits:'Proteína de suero y creatina en un solo batido.\nLa proteína ayuda a cubrir la ingesta diaria de quienes entrenan fuerza.',
-    audience:'Para quienes prefieren combinar proteína y creatina en la misma porción.\nSi buscas una proteína de suero con sabor, puedes elegir entre chocolate y vainilla.'
+    audience:'Para quienes prefieren combinar proteína y creatina en la misma porción.\nSi buscas una proteína de suero con sabor, puedes elegir entre chocolate y vainilla.',
+    profiles:['Sales del gimnasio directo al trabajo y te viene bien preparar todo en un solo shaker.', 'Estás empezando con las pesas y quieres saber qué hay en tu batido. En la ficha puedes ver cuánto aporta cada porción.', 'Ya llevas un registro de tus comidas y quieres sumar a tu cuenta la proteína de cada batido.', 'Te gusta variar el sabor de la merienda sin cambiar de fórmula.']
   },
   platinum:{
     benefits:'Una fórmula de un solo ingrediente que puedes añadir a tu bebida habitual.\nEl polvo sin sabor permite mantener el sabor de tu mezcla.',
-    audience:'Para quienes buscan creatina monohidratada sin sabor.\nUna opción si prefieres elegir tu proteína y tu creatina por separado.'
+    audience:'Para quienes buscan creatina monohidratada sin sabor.\nUna opción si prefieres elegir tu proteína y tu creatina por separado.',
+    profiles:['Estás empezando con la fuerza y prefieres una lista de ingredientes fácil de entender.', 'Te gusta tu jugo o tu batido tal como lo preparas y quieres seguir eligiendo tú el sabor.', 'Ya entrenas con frecuencia y te sirve saber para cuántas porciones alcanza el tarro antes de reponerlo.', 'Llevas tu termo al gimnasio y prefieres preparar la mezcla con el agua que ya cargas.']
   },
   'on-powder':{
     benefits:'Creatina micronizada en polvo que puedes mezclar con agua o con un batido.\nLos dos tamaños mantienen la misma cantidad de creatina por porción.',
-    audience:'Para quienes quieren añadir creatina a una bebida que ya toman.\nPuedes comparar el rendimiento de los dos envases antes de elegir.'
+    audience:'Para quienes quieren añadir creatina a una bebida que ya toman.\nPuedes comparar el rendimiento de los dos envases antes de elegir.',
+    profiles:['Vas a comprar tu primer tarro y prefieres empezar con el de 300 g.', 'Ya tienes una rutina y te queda más cómodo comprar el de 600 g para reponer con menos frecuencia.', 'Estás armando tu presupuesto para entrenar y quieres comparar cuánto te cuesta cada porción.', 'Entrenas antes de salir a trabajar y te gusta dejar lista la bebida que vas a llevar.']
   },
   iso100:{
     benefits:'Aporta proteína de suero en un batido con sabor a Cookies & Cream.\nCombina proteína de suero aislada e hidrolizada.',
-    audience:'Para quienes buscan complementar su alimentación con proteína de suero.\nSi prefieres un batido con sabor a galleta y crema, esta es la referencia del catálogo.'
+    audience:'Para quienes buscan complementar su alimentación con proteína de suero.\nSi prefieres un batido con sabor a galleta y crema, esta es la referencia del catálogo.',
+    profiles:['Entrenas después de clase o del trabajo y te gusta llevar una merienda que puedas preparar en el shaker.', 'Sueles merendar algo dulce y te provoca probar un batido en ese momento del día.', 'Ya anotas la proteína de tus comidas y te sirve ver el aporte por porción en la etiqueta.', 'Comparas fórmulas antes de elegir y buscas específicamente suero aislado e hidrolizado.']
   }
 };
