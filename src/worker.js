@@ -55,7 +55,7 @@ function validateCatalog(data) {
         photo(image.src);photo(image.thumb);stringField(image.label,100);
       }
     }
-    for(const v of p.variants){stringField(v.name,140);photo(v.image);photo(v.back);
+    for(const v of p.variants){stringField(v.name,140);if(v.nutrition)stringField(v.nutrition,1200);photo(v.image);photo(v.back);
       for(const field of ['netWeightG','servings']){
         if(v[field]!=null&&(!Number.isSafeInteger(v[field])||v[field]<1||v[field]>1000000))reject('El peso y las porciones deben ser números enteros positivos.');
       }

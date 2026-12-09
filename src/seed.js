@@ -47,4 +47,13 @@ function applyLabelFacts(productId,variant){
   if(label===oldSize && variant.netWeightG===undefined)variant.name=[size,...flavor].join(' · ');
   if(variant.netWeightG===undefined)variant.netWeightG=grams;
   if(variant.servings===undefined)variant.servings=portions;
+  if(variant.nutrition===undefined)variant.nutrition=labelNotes[productId]||'';
+
 }
+
+const labelNotes={
+  'iso100':'Proteína por porción | 25 g\nTipo de proteína | Aislada e hidrolizada\nFuente | Suero de leche',
+  'nitro-tech':'Proteína por porción | 30 g\nCreatina monohidratada por porción | 3 g\nFuente de proteína | Suero de leche',
+  'platinum':'Creatina monohidratada por porción | 5 g\nTamaño de la porción | 5 g\nIngredientes | Creatina monohidratada micronizada',
+  'on-powder':'Creatina monohidratada por porción | 5 g\nTamaño de la porción | 5 g\nIngredientes | Creatina monohidratada'
+};
