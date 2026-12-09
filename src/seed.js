@@ -13,3 +13,20 @@ const seed = {
     {id:'iso100',name:'ISO100 Hydrolyzed',brand:'Dymatize',collection:'proteinas',image:'/media/iso.webp',back:'/media/iso-info.webp',details:'Fórmula de proteína de suero aislada e hidrolizada. La presentación de 620 g corresponde al formato de 1.3 lb.',preparation:'Mezcla una medida según las indicaciones del envase con agua o tu bebida preferida.',description:'Proteína de suero aislada e hidrolizada. Envase de 620 g, sabor Cookies & Cream.',variants:[{id:'cookies',name:'1.3 lb · Cookies & Cream',price:null}]}
   ]
 };
+
+const gallerySeries = {
+  'nitro-tech': ['nitro', 'Vainilla', ['Estudio carmesí','Mesa de roble','Después de entrenar','Piedra y luz','Luz de mañana']],
+  'platinum': ['platinum', '90 servicios', ['Estudio en plata','En el comedor','En el gimnasio','Estudio índigo','Mesa de terrazo']],
+  'on-powder': ['on', '', ['Estudio verde','Mesa de madera','Después de entrenar','Estudio en acero','En la cocina']],
+  'iso100': ['iso', 'Cookies & Cream', ['Estudio marfil','En el comedor','Junto a la pista','Estudio azul','Luz de mañana']]
+};
+function campaignGallery(productId) {
+  const series=gallerySeries[productId];
+  if(!series)return [];
+  const [prefix,description,stages]=series;
+  return stages.map((stage,index)=>{
+    const size=description||(index%2?'600 g':'300 g');
+    const base='/gallery/'+prefix+'-'+(index+1);
+    return {src:base+'.webp',thumb:base+'-sm.webp',label:stage+' · '+size};
+  });
+}

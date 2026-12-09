@@ -44,15 +44,26 @@ function validateCatalog(data) {
   if(!data||!Array.isArray(data.products)||!Array.isArray(data.collections)||data.products.length>700||data.collections.length>100)reject('Catálogo no válido.');
   const safeId=s=>{if(typeof s!=='string'||!/^[-a-zA-Z0-9_]{1,80}$/.test(s))reject('Identificador no válido.')};
   const unique=a=>{const ids=new Set();for(const x of a){safeId(x.id);if(ids.has(x.id))reject('Hay identificadores repetidos.');ids.add(x.id)}return ids};
-  const photo=s=>{if(s&&!/^\/(?:media\/[a-zA-Z0-9_-]+\.webp|api\/photos\/[a-f0-9-]{36})$/.test(s))reject('Imagen no válida.')};
+  const photo=s=>{if(s&&!/^\/(?:(?:media|gallery)\/[a-zA-Z0-9_-]+\.webp|api\/photos\/[a-f0-9-]{36})$/.test(s))reject('Imagen no válida.')};
   const collections=unique(data.collections);unique(data.products);
   for(const c of data.collections){stringField(c.name,100);if(!['active','soon'].includes(c.status))reject('Estado no válido.')}
   for(const p of data.products){stringField(p.name,140);stringField(p.brand,100,false);stringField(p.description,2200,false);if(p.details)stringField(p.details,1800);if(p.preparation)stringField(p.preparation,900);photo(p.image);photo(p.back);if(!collections.has(p.collection)||!Array.isArray(p.variants)||!p.variants.length||p.variants.length>70)reject('Cada producto necesita colección y presentación.');unique(p.variants);
+    if(p.gallery!==undefined){
+      if(!Array.isArray(p.gallery)||p.gallery.length>12)reject('La galería admite hasta 12 fotos.');
+      for(const image of p.gallery){
+        if(!image?.src)reject('Falta una foto de la galería.');
+        photo(image.src);photo(image.thumb);stringField(image.label,100);
+      }
+    }
     for(const v of p.variants){stringField(v.name,140);photo(v.image);photo(v.back);if(v.price!==null&&(!Number.isSafeInteger(v.price)||v.price<1||v.price>999999999))reject('Ingresa un precio válido en COP o déjalo en blanco para cotizar.');}}
 }
 async function catalogState(db){
   const row=await db.prepare('SELECT revision,data FROM catalog WHERE id=1').first();
-  return row?{revision:row.revision,data:JSON.parse(row.data)}:{revision:0,data:seed};
+  const data=row?JSON.parse(row.data):structuredClone(seed);
+  for(const product of data.products){
+    if(product.gallery===undefined)product.gallery=campaignGallery(product.id);
+  }
+  return {revision:row?.revision||0,data};
 }
 async function api(req,env,path) {
   const db=env.DB,method=req.method;
