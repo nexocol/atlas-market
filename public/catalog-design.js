@@ -51,7 +51,7 @@ const SectionCompass={
   template:`<div class="section-compass" v-show="stops.length>1" ref="root" @keydown.esc="escape" @focusout="!$event.currentTarget.contains($event.relatedTarget)&&(open=false)">
     <div class="wrap compass-inner"><button class="chapter-trigger" ref="trigger" type="button" :aria-expanded="open" aria-controls="chapter-links" :aria-label="'Explorar secciones. Estás en '+(stops[active]||'')" @click="open=!open"><b aria-hidden="true"></b><span class="chapter-current">{{stops[active]}}</span></button>
     <div class="compass-course" aria-hidden="true"><i class="course-fill" :style="{transform:'scaleX('+progress+')'}"></i>
-      <div class="course-marker" :style="{transform:'translateX('+progress*100+'%)'}"><svg class="course-runner" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+      <div class="course-marker" :style="{left:progress*100+'%'}"><svg class="course-runner" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
         <g class="far-limbs"><g :transform="'rotate('+(-stride*41)+' 14 16)'"><path d="M14 16l1 5"/><path d="m15 21-2 5h2" :transform="'rotate('+(30-stride*22)+' 15 21)'"/></g>
         <path d="m17 10 1 5 4-2" :transform="'rotate('+(stride*36)+' 17 10)'"/></g>
         <path d="m14 16 3-6" stroke-width="3.7"/><circle cx="18.7" cy="5.7" r="2.3" fill="currentColor" stroke="none"/>

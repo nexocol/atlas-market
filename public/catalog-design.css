@@ -136,7 +136,7 @@ button.chapter-trigger{display:flex;align-items:center;gap:8px;text-align:left;m
 .compass-course::before,.compass-course .course-fill{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;border-radius:2px;background:#cbdad7}
 .compass-course .course-fill{background:linear-gradient(90deg,#85aaa6,#376b6a);transform-origin:left}
 .compass-course::after{content:'';position:absolute;bottom:0;right:0;width:7px;height:9px;border-inline:1px solid #65827c;transform:skew(-17deg)}
-.course-marker{position:absolute;inset:0;pointer-events:none;z-index:1}
+.course-marker{position:absolute;top:0;bottom:0;width:0;pointer-events:none;z-index:1}
 .course-runner{position:absolute;bottom:0;left:-13px;width:27px;height:27px;color:#264955;overflow:visible}
 .course-runner .far-limbs{color:#71948f}
 .top .atlas-nav [aria-current]:not(.lit){text-decoration:underline;text-underline-offset:5px}

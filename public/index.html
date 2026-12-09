@@ -3,14 +3,25 @@
 <title>Atlas Market by Atlas Club | Tienda deportiva</title>
 <meta name="description" content="La tienda deportiva de Atlas Club. Explora productos de entrenamiento, elige tu presentación y arma tu pedido por WhatsApp.">
 <meta property="og:title" content="Atlas Market by Atlas Club · Tienda deportiva"><meta property="og:description" content="La evolución nunca termina. Conoce la línea deportiva de Atlas Club."><meta property="og:type" content="website"><meta property="og:image" content="https://atlas-market.nexocolmj.workers.dev/campaign/compartir.jpg">
-<meta property="og:url" content="https://atlas-market.nexocolmj.workers.dev/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f5f4"><link rel="icon" href="/media/symbol.webp"><link rel="preload" as="font" type="font/woff2" href="/fonts/atlas-display.woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market.css"><link rel="stylesheet" href="/field.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/catalog-design.css">
+<meta property="og:url" content="https://atlas-market.nexocolmj.workers.dev/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f5f4"><link rel="icon" href="/media/symbol.webp"><link rel="preload" as="font" type="font/woff2" href="/fonts/atlas-display.woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market.css"><link rel="stylesheet" href="/field.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/catalog-design.css"><link rel="stylesheet" href="/consent.css">
 <script>
 try {
   const home = ['', '#', '#/'].includes(location.hash);
   if (home && !navigator.connection?.saveData && !sessionStorage.getItem('atlas-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('atlas-arrival');
     sessionStorage.setItem('atlas-intro-seen','1');
-    setTimeout(()=>document.documentElement.classList.remove('atlas-arrival'),1850);
+    const html = document.documentElement;
+    html.classList.add('atlas-arrival');
+    const preload = document.createElement('link');
+    preload.rel = 'preload'; preload.as = 'image'; preload.href = '/media/symbol.webp';
+    document.head.append(preload);
+    const finish = () => {
+      html.classList.remove('atlas-arrival');
+      clearTimeout(fallback);
+      document.removeEventListener('animationend', ended);
+    };
+    const ended = event => { if (event.animationName === 'arrival-exit') finish(); };
+    const fallback = setTimeout(finish,1850);
+    document.addEventListener('animationend', ended);
   }
 } catch {}
 </script>
@@ -18,8 +29,8 @@ try {
 <div class="arrival" aria-hidden="true">
 <svg class="arrival-symbol" viewBox="0 0 648 540" focusable="false" aria-hidden="true"><defs>
 <mask id="atlas-draw"><path class="draw-upper" pathLength="1" d="M78 444 324 47 573 444"/><path class="draw-lower" pathLength="1" d="M-17 516H163L324 253 482 514H665"/></mask>
-<linearGradient id="atlas-flash"><stop stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white" stop-opacity=".94"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
-<mask id="atlas-shape"><image href="/media/symbol.webp" width="648" height="540"/></mask></defs>
+<linearGradient id="atlas-flash"><stop stop-color="#96c0ce" stop-opacity="0"/><stop offset=".38" stop-color="#c3e7ee" stop-opacity=".28"/><stop offset=".53" stop-color="#fff" stop-opacity=".95"/><stop offset=".63" stop-color="#e5f9fc" stop-opacity=".52"/><stop offset="1" stop-color="#a3d1d9" stop-opacity="0"/></linearGradient>
+<mask id="atlas-shape" maskUnits="userSpaceOnUse" x="0" y="0" width="648" height="540" style="mask-type:alpha"><image href="/media/symbol.webp" width="648" height="540"/></mask></defs>
 <image href="/media/symbol.webp" width="648" height="540" mask="url(#atlas-draw)"/>
 <g mask="url(#atlas-shape)"><path class="draw-flash" fill="url(#atlas-flash)" d="M-220 0H-70L60 540H-90Z"/></g></svg><img class="arrival-wordmark" src="/media/header-wordmark.webp" alt=""></div><a class="skip" href="#contenido" onclick="event.preventDefault();document.getElementById('contenido').focus()">Saltar al contenido</a>
 <div id="app" v-cloak>
@@ -97,7 +108,7 @@ try {
 <club-training></club-training><section data-stop="Tienda del club" class="wrap club-collections"><div class="club-collection-head"><span class="eyebrow">LA LÍNEA DEPORTIVA DEL CLUB</span><h2>Del club al <em>market.</em></h2></div>
 <div class="club-routes"><a v-for="c in [...activeCollections,...upcoming]" :href="'#/coleccion/'+c.id">
 <ico :n="collectionIcon(c.id)"></ico><strong>{{c.name}}</strong><small>{{c.status==='soon'?'Próximamente':countIn(c)+(countIn(c)===1?' referencia':' referencias')}}</small><span aria-hidden="true">↗</span></a></div></section></div>
-<section v-else-if="policy" class="wrap policy-page"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Información</span></div><span class="eyebrow">ATLAS MARKET · COLOMBIA</span><h1>{{policy.title}}<em>.</em></h1><p class="policy-intro">{{policy.intro}}</p><nav aria-label="Información de la tienda"><a v-for="(doc,id) in storePolicies" :href="'#/legal/'+id" :aria-current="routeId===id?'page':null">{{doc.title}}</a></nav><div class="policy-text"><article v-for="topic in policy.topics"><h2>{{topic[0]}}</h2><p>{{topic[1]}}</p></article><a class="textlink" v-if="policy.source" :href="policy.source" target="_blank" rel="noopener">{{policy.sourceLabel}} ↗</a><a class="solid" :href="wa(policy.message)" target="_blank" rel="noopener">{{policy.action}} ↗</a></div></section>
+<section v-else-if="policy" class="wrap policy-page"><div class="crumb"><a href="#/">Inicio</a><span>/</span><span>Información</span></div><span class="eyebrow">ATLAS MARKET · COLOMBIA</span><h1>{{policy.title}}<em>.</em></h1><p class="policy-intro">{{policy.intro}}</p><button v-if="routeId==='cookies'" class="consent-link" @click="cookieNotice.configure($event)">Cambiar mis preferencias</button><nav aria-label="Información de la tienda"><a v-for="(doc,id) in storePolicies" :href="'#/legal/'+id" :aria-current="routeId===id?'page':null">{{doc.title}}</a></nav><div class="policy-text"><article v-for="topic in policy.topics"><h2>{{topic[0]}}</h2><p>{{topic[1]}}</p></article><a class="textlink" v-if="policy.source" :href="policy.source" target="_blank" rel="noopener">{{policy.sourceLabel}} ↗</a><a class="solid" :href="wa(policy.message)" target="_blank" rel="noopener">{{policy.action}} ↗</a></div></section>
 <section v-else class="wrap coming"><h1>{{isReady?'Página no disponible':'Cargando tienda…'}}</h1><a href="#/tienda">Volver a la tienda</a></section>
 <div v-if="loadError" class="error" role="alert">{{loadError}} <button @click="load">Volver a intentar</button></div>
 </main>
@@ -106,7 +117,8 @@ try {
 <div class="footer-nav"><h2>Explora</h2><a href="#/tienda">Tienda</a><button @click="goCollections">Colecciones</button><a href="#/club">Atlas Club</a></div>
 <div class="footer-service"><h2>Envíos en Colombia</h2><p>Consulta la cobertura, el valor y el tiempo de entrega para tu municipio.</p><a :href="wa('Hola, Atlas Market. Quisiera consultar el envío a mi municipio.')" target="_blank" rel="noopener">Consultar mi envío</a></div>
 <div class="footer-nav footer-contact"><h2>Contacto</h2><a :href="wa()" target="_blank" rel="noopener"><ico n="whatsapp"></ico> WhatsApp</a><a href="https://www.instagram.com/atlasclubmarket/" target="_blank" rel="noopener"><ico n="instagram"></ico> Instagram</a></div></div>
-<nav class="policy-nav" aria-label="Políticas de la tienda"><a href="#/legal/terminos">Términos y condiciones</a><a href="#/legal/privacidad">Política de privacidad</a><a href="#/legal/cookies">Cookies y almacenamiento</a><a href="https://www.sic.gov.co/" rel="noopener" target="_blank">Protección al consumidor</a></nav><div class="footer-end"><span>Atlas Market by Atlas Club</span><button @click="backToTop">Volver arriba ↑</button></div></div></footer>
+<nav class="policy-nav" aria-label="Políticas de la tienda"><a href="#/legal/terminos">Términos y condiciones</a><a href="#/legal/privacidad">Política de privacidad</a><a href="#/legal/cookies">Cookies y almacenamiento</a><button class="consent-link" type="button" @click="cookieNotice.configure($event)">Preferencias de cookies</button><a href="https://www.sic.gov.co/" rel="noopener" target="_blank">Protección al consumidor</a></nav><div class="footer-end"><span>Atlas Market by Atlas Club</span><button @click="backToTop">Volver arriba ↑</button></div></div></footer>
+<cookie-notice ref="cookieNotice" :covered="!!panel"></cookie-notice>
 <div class="contact-buoy" ref="socialRoot" v-show="!panel" :class="{expanded:socialOpen}" @pointerenter="contactEnter" @pointerleave="contactLeave" @focusout="contactFocusOut" @keydown.esc.stop="dismissContact(true)">
 <button type="button" class="buoy-trigger" ref="contactToggle" aria-label="Hablar con Atlas" aria-controls="contact-links" :aria-expanded="socialOpen" @click="toggleContact"><span class="buoy-surface"><span class="buoy-caption" aria-hidden="true"><span>Hablar con Atlas</span></span><i class="buoy-core" aria-hidden="true"><ico class="buoy-wa" n="whatsapp"></ico><ico class="buoy-close" n="x"></ico></i></span></button>
 <div id="contact-links" class="contact-links" :class="{revealed:socialOpen}" :inert="!socialOpen" :aria-hidden="!socialOpen">
@@ -122,4 +134,4 @@ try {
 <template v-if="panel==='checkout'"><button class="back" @click="directPick?close():show('cart')">{{directPick?'← Volver al producto':'← Editar carrito'}}</button><div class="review"><h3>Tu pedido</h3><div v-for="l in purchaseLines" :key="l.key"><span><b>{{l.qty}} × {{l.p.name}}</b><small>{{l.v.name}}</small></span><strong>{{l.v.price==null?'Por cotizar':money(l.v.price*l.qty)}}</strong></div></div><form class="order-form" @submit.prevent="checkout"><p>¿Dónde entregamos tu pedido? Atlas confirmará contigo el envío y la forma de pago.</p><label>Nombre completo<input required maxlength="100" autocomplete="name" v-model.trim="buyer.name"></label><label>Ciudad o municipio<input required maxlength="100" autocomplete="address-level2" v-model.trim="buyer.city"></label><label>Dirección de entrega<input required maxlength="180" autocomplete="street-address" v-model.trim="buyer.address"></label><label>Indicaciones de entrega <small>(opcional)</small><textarea maxlength="200" rows="2" v-model.trim="buyer.note"></textarea></label><div class="order-total">{{purchaseCount}} {{purchaseCount===1?'unidad':'unidades'}} · {{purchasePriced?money(purchaseTotal):'Precio por cotizar'}}<small v-if="purchasePending&&purchasePriced"> + productos por cotizar</small></div><p class="order-privacy">Al continuar autorizas el uso de estos datos para gestionar tu pedido. <a href="#/legal/privacidad" target="_blank" rel="noopener">Política de privacidad ↗</a></p><button class="solid wide" :disabled="checking"><ico n="whatsapp"></ico>{{checking?'Verificando pedido…':'Finalizar pedido por WhatsApp'}}</button><p class="muted">WhatsApp abrirá el mensaje listo para que lo revises y lo envíes.</p><p v-if="checkoutError" class="error" role="alert">{{checkoutError}}</p></form></template>
 </section></div></transition>
 <div class="sr-only" role="status" aria-live="polite">{{announcement}}</div>
-</div><noscript>Activa JavaScript para explorar la tienda. También puedes contactar a Atlas Market al +57 301 466 7381.</noscript><script src="/vendor/vue-3.5.13.min.js"></script><script src="/order.js"></script><script src="/policies.js"></script><script src="/editorial.js"></script><script src="/catalog-design.js"></script><script src="/app.js"></script></body></html>
+</div><noscript>Activa JavaScript para explorar la tienda. También puedes contactar a Atlas Market al +57 301 466 7381.</noscript><script src="/vendor/vue-3.5.13.min.js"></script><script src="/order.js"></script><script src="/policies.js"></script><script src="/editorial.js"></script><script src="/catalog-design.js"></script><script src="/consent.js"></script><script src="/app.js"></script></body></html>

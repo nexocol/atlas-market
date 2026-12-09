@@ -1,12 +1,14 @@
 /* The mark is drawn from the two strokes of the original Atlas insignia. */
 .arrival{display:none}
-.atlas-arrival .arrival{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 51% 63%,#263448 0%,#101820 38%,#070b10 85%);animation:arrival-exit .34s 1.43s both}
+.atlas-arrival .arrival{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;isolation:isolate;background:radial-gradient(ellipse at 50% 55%,#1a3040 0%,#101a23 36%,#080c10 82%);animation:arrival-exit .32s 1.45s both}
+.atlas-arrival .arrival::before{content:'';position:absolute;z-index:-1;pointer-events:none;width:clamp(190px,26vw,375px);aspect-ratio:1;background:radial-gradient(ellipse at center,#89c9d933,transparent 65%);animation:arrival-halo 1.42s ease-out both}
+@keyframes arrival-halo{0%,20%{opacity:0;transform:scale(.82)}75%{opacity:1}100%{opacity:.5;transform:scale(1.08)}}
 .arrival-symbol{width:clamp(90px,15vw,155px);height:auto;overflow:visible}
 .arrival-symbol mask path{fill:none;stroke:white;stroke-width:96;stroke-linejoin:miter;stroke-linecap:butt;stroke-dasharray:1;stroke-dashoffset:1}
 .draw-upper{animation:trace-mark .55s .04s cubic-bezier(.33,.01,.25,1) forwards}.draw-lower{animation:trace-mark .51s .54s cubic-bezier(.33,.01,.25,1) forwards}
-.draw-flash{opacity:0;animation:metal-flash .52s .98s ease-out forwards}
+.draw-flash{opacity:0;animation:metal-flash .47s .99s cubic-bezier(.3,.05,.42,1) forwards}
 @keyframes trace-mark{to{stroke-dashoffset:0}}
-@keyframes metal-flash{0%{transform:translateX(0);opacity:0}18%{opacity:1}100%{transform:translateX(940px);opacity:0}}
+@keyframes metal-flash{0%{transform:translateX(0);opacity:0}22%,75%{opacity:1}100%{transform:translateX(940px);opacity:0}}
 @keyframes arrival-exit{0%{opacity:1}100%{opacity:0;visibility:hidden}}
 .campaign-hero{position:relative;isolation:isolate;overflow:hidden;background:#101d28;color:#fff;min-height:clamp(470px,42vw,690px);display:grid;align-items:center}
 .campaign-hero picture,.campaign-hero picture img,.hero-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-3}

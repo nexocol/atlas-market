@@ -1,0 +1,24 @@
+.consent-card{position:fixed;z-index:32;left:0;right:0;margin-inline:auto;bottom:max(16px,env(safe-area-inset-bottom));width:min(530px,calc(100vw - 28px));max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:18px 20px 16px;border-radius:5px 25px 6px 6px;border:1px solid #bacbc4;background:linear-gradient(136deg,#f1f6ef,#fdfdfa 63%);box-shadow:0 10px 42px #10292336,0 2px 7px #1029231c;color:#213c40;isolation:isolate}
+.atlas-arrival .consent-card{visibility:hidden}
+.consent-heading{display:flex;align-items:center;gap:10px}
+.consent-heading h2{margin:0;color:#1e3d40;font:italic 700 clamp(24px,2vw,30px)/1.08 AtlasDisplay,Arial,sans-serif;letter-spacing:-.04em}
+.consent-heading h2:focus{outline:none}
+.consent-mark{display:block;width:25px;height:21px;flex:none;background:#32685e;mask:url('/media/symbol.webp') center/contain no-repeat}
+.consent-card p{margin:9px 0 14px;color:#3c5150;font:400 .87rem/1.45 AtlasText,Arial,sans-serif}
+.consent-actions{display:flex;align-items:stretch;justify-content:flex-end;gap:7px}
+.consent-card button{font:700 .8rem/1.2 AtlasText,Arial,sans-serif;min-height:40px;cursor:pointer}
+.consent-settings{margin-right:auto;padding:4px 3px;text-decoration:underline;text-underline-offset:3px;color:#365952}
+.consent-actions button.consent-option:not(.solid){padding:7px 16px;border:1px solid #54796c;border-radius:4px 12px 4px 4px;color:#22493e;background:#f8fbf7}
+.consent-actions button.consent-option.accept{background:#255547;color:#fff}
+.consent-option:is(:hover,:focus-visible){box-shadow:0 2px 6px #1c423e30}
+.consent-card :is(button,a,input):focus-visible,.policy-nav .consent-link:focus-visible{outline:2px solid #397c77;outline-offset:2px}
+.consent-choice{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-top:1px solid #ccdad2;padding:9px 0;cursor:pointer}
+.consent-choice strong,.consent-choice small{display:block}
+.consent-choice strong{font-size:.88rem}.consent-choice small{margin-top:3px;color:#485e59;font-size:.78rem;line-height:1.35}
+.consent-choice input{flex:none;width:20px;height:20px;accent-color:#295f50}
+.consent-card .consent-info{font-size:.75rem;line-height:1.4}.consent-info a,.policy-page button.consent-link{text-decoration:underline;text-underline-offset:3px}
+.policy-page button.consent-link{color:#345a51;font-size:.9rem;min-height:40px}
+.policy-nav .consent-link{padding:0;min-height:30px;font:inherit;font-size:.78rem;color:#dce7ed}.policy-nav .consent-link:hover{text-decoration:underline}
+.consent-visible #app{padding-bottom:calc(var(--consent-height,0px) + 25px + env(safe-area-inset-bottom))}
+@media(max-width:720px){.consent-visible .contact-buoy{visibility:hidden}}
+@media(max-width:520px){.consent-card{bottom:max(9px,env(safe-area-inset-bottom));padding:14px;width:calc(100vw - 18px)}.consent-actions{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px}.consent-actions button.consent-option:not(.solid){padding:5px}.consent-card button{min-height:42px;font-size:.76rem}.consent-card p{font-size:.81rem}.consent-settings{justify-self:start}}
