@@ -6,6 +6,7 @@
 .consent-mark{display:block;width:25px;height:21px;flex:none;background:#32685e;mask:url('/media/symbol.webp') center/contain no-repeat}
 .consent-card p{margin:9px 0 14px;color:#3c5150;font:400 .87rem/1.45 AtlasText,Arial,sans-serif}
 .consent-actions{display:flex;align-items:stretch;justify-content:flex-end;gap:7px}
+.consent-initial .accept{min-width:9rem}
 .consent-card button{font:700 .8rem/1.2 AtlasText,Arial,sans-serif;min-height:40px;cursor:pointer}
 .consent-settings{margin-right:auto;padding:4px 3px;text-decoration:underline;text-underline-offset:3px;color:#365952}
 .consent-actions button.consent-option:not(.solid){padding:7px 16px;border:1px solid #54796c;border-radius:4px 12px 4px 4px;color:#22493e;background:#f8fbf7}
@@ -22,3 +23,4 @@
 .consent-visible #app{padding-bottom:calc(var(--consent-height,0px) + 25px + env(safe-area-inset-bottom))}
 @media(max-width:720px){.consent-visible .contact-buoy{visibility:hidden}}
 @media(max-width:520px){.consent-card{bottom:max(9px,env(safe-area-inset-bottom));padding:14px;width:calc(100vw - 18px)}.consent-actions{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px}.consent-actions button.consent-option:not(.solid){padding:5px}.consent-card button{min-height:42px;font-size:.76rem}.consent-card p{font-size:.81rem}.consent-settings{justify-self:start}}
+@media(max-width:520px){.consent-actions.consent-initial{grid-template-columns:1fr}}

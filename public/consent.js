@@ -63,7 +63,7 @@ const CookieNotice = {
     function restoreFocus() {
       const target = opener?.isConnected ? opener : null;
       opener = null;
-      nextTick(() => (target || notice.value?.querySelector('.consent-settings'))?.focus({preventScroll:true}));
+      nextTick(() => (target || notice.value?.querySelector('.consent-option.accept'))?.focus({preventScroll:true}));
     }
     function save(measurement, advertising) {
       AtlasConsent.save(measurement, advertising);
@@ -95,8 +95,8 @@ const CookieNotice = {
   template:`<section v-if="visible" ref="notice" class="consent-card" aria-labelledby="cookie-heading" @keydown.esc="settings && back()">
     <div class="consent-heading"><span class="consent-mark" aria-hidden="true"></span><h2 id="cookie-heading" ref="heading" tabindex="-1">{{settings?'Tus preferencias de cookies':'Tu privacidad en Atlas'}}</h2></div>
     <template v-if="!settings">
-      <p>Guardamos tu carrito y tus favoritos en este dispositivo. Tú eliges si Atlas también puede medir visitas y clics o usar píxeles para medir campañas y personalizar anuncios.</p>
-      <div class="consent-actions"><button class="consent-settings" @click="configure">Configurar</button><button class="consent-option" @click="save(false,false)">Solo necesarias</button><button class="consent-option accept" @click="save(true,true)">Aceptar todas</button></div>
+      <p>Puedes seguir explorando la tienda. Al aceptar, autorizas a Atlas a medir visitas y clics y a usar píxeles publicitarios para medir campañas y personalizar anuncios.</p>
+      <div class="consent-actions consent-initial"><button class="consent-option accept" @click="save(true,true)">Aceptar todas</button></div>
     </template>
     <template v-else>
       <p>El carrito y las preferencias de la tienda funcionan siempre. Puedes cambiar los permisos opcionales cuando quieras.</p>
