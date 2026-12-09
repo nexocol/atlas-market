@@ -80,7 +80,9 @@ createApp({components:{Ico:Icon,ProductGrid:Grid},setup(){
  const galleryItems=computed(()=>{
    const p=product.value;
    if(!p)return [];
-   const front={src:variant.value?.image||p.image||'/media/symbol.webp',label:'Envase · '+(variant.value?.name||p.name)};
+   const src=variant.value?.image||p.image||'/media/symbol.webp';
+   const reference=src==='/media/nitro.webp'?'1.5 lb · Vainilla':variant.value?.image?variant.value.name:p.name;
+   const front={src,label:'Envase · '+reference};
    const entries=[front,...(p.gallery||[])];
    if(hasLabel.value)entries.push({src:variant.value?.back||p.back,label:'Etiqueta · '+(variant.value?.name||p.name),kind:'label'});
    return entries;
