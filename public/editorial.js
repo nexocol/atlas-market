@@ -65,13 +65,38 @@ const OrderDesk={setup(){const opened=Vue.ref(-1);const shipping=()=>{opened.val
 };
 
 const CategoryCarousel = {
-  props: {items: Array, countIn: Function},
+  props: {items: Array, countIn: Function, photoFor: Function, paused: Boolean},
   setup(props) {
     const cursor = Vue.ref(0), track = Vue.ref(null);
     const count = Vue.computed(() => props.items.length);
     const circular = Vue.computed(() => count.value > 2);
     const wrap = i => (i % count.value + count.value) % count.value;
     const selected = Vue.computed(() => count.value ? wrap(cursor.value) : 0);
+    const visible = Vue.ref(false), pageVisible = Vue.ref(!document.hidden);
+    const held = Vue.ref(false), focused = Vue.ref(false), stopped = Vue.ref(false);
+    const announcement = Vue.ref(''), failedPhotos = Vue.reactive(new Set());
+    const photos = Vue.computed(() => Object.fromEntries(props.items.map(item => {
+      const src = item.status === 'active' && props.photoFor(item);
+      return [item.id, src && !failedPhotos.has(src) ? src : null];
+    })));
+    Vue.watch(track, (element, previous, cleanup) => {
+      visible.value = false;
+      if (!element) return;
+      const observer = new IntersectionObserver(([entry]) => {
+        visible.value = entry.isIntersecting && entry.intersectionRatio >= .15;
+      }, {threshold:[0,.15]});
+      observer.observe(element);
+      cleanup(() => observer.disconnect());
+    }, {flush:'post'});
+    function onVisibility() { pageVisible.value = !document.hidden; }
+    Vue.onMounted(() => document.addEventListener('visibilitychange', onVisibility));
+    Vue.onUnmounted(() => document.removeEventListener('visibilitychange', onVisibility));
+    Vue.watchEffect(cleanup => {
+      if (!circular.value || !visible.value || !pageVisible.value || props.paused || stopped.value || held.value || focused.value) return;
+      const delay = props.items[selected.value].status === 'soon' ? 2500 : 6000;
+      const timer = window.setTimeout(() => { cursor.value += 1; }, delay);
+      cleanup(() => window.clearTimeout(timer));
+    });
     const cards = Vue.computed(() => {
       if (!circular.value) return props.items.map((item, i) => ({item, key:i, offset:i}));
       // Two invisible edge positions let a card enter the orbit without flying across its centre.
@@ -81,7 +106,9 @@ const CategoryCarousel = {
       });
     });
     function move(steps) {
-      if (circular.value) cursor.value += steps;
+      if (!circular.value) return;
+      cursor.value += steps;
+      announcement.value = props.items[selected.value].name;
     }
     function select(i) {
       const forward = wrap(i - selected.value);
@@ -99,12 +126,13 @@ const CategoryCarousel = {
     function pointerDown(event) {
       if (!circular.value || !event.isPrimary || event.button !== 0) return;
       suppressUntil = 0;
+      held.value = true;
       start = {id:event.pointerId, x:event.clientX, y:event.clientY, dragging:false};
     }
     function pointerMove(event) {
       if (start?.id !== event.pointerId) return;
       const dx = Math.abs(event.clientX - start.x), dy = Math.abs(event.clientY - start.y);
-      if (!start.dragging && dy > 12 && dy > dx) { start = null; return; }
+      if (!start.dragging && dy > 12 && dy > dx) { cancelDrag(); return; }
       if (!start.dragging && dx > 10 && dx > dy * 1.25) {
         start.dragging = true;
         track.value.setPointerCapture(event.pointerId);
@@ -117,28 +145,39 @@ const CategoryCarousel = {
         if (Math.abs(dx) >= 30) move(dx < 0 ? 1 : -1);
         suppressUntil = performance.now() + 400;
       }
-      start = null;
+      cancelDrag();
     }
+    function cancelDrag() { start = null; held.value = false; }
+    function leaveTrack() { if (!start?.dragging) cancelDrag(); }
     function guardClick(event) {
       if (performance.now() < suppressUntil) {event.preventDefault();event.stopPropagation()}
     }
     Vue.watch(() => props.items.map(c => c.id).join('/'), () => { cursor.value = 0; });
-    return {cursor, track, cards, circular, selected, move, select, keyboard, pointerDown, pointerMove, pointerUp,
-      cancelDrag:() => {start = null}, guardClick};
+    return {track, cards, circular, selected, move, select, keyboard, pointerDown, pointerMove, pointerUp,
+      cancelDrag, leaveTrack, guardClick, photos, failedPhotos, stopped, focused, announcement};
   },
   template: `<section v-if="items.length" data-stop="Categorías" id="colecciones" class="category-section" aria-labelledby="category-title">
-    <div class="wrap"><div class="section-line"><h2 id="category-title">Categorías</h2>
-      <div v-if="circular" class="rail-controls"><button type="button" aria-label="Categorías anteriores" aria-controls="category-track" @click="move(-1)"><ico n="chev"></ico></button><button type="button" aria-label="Más categorías" aria-controls="category-track" @click="move(1)"><ico n="chev"></ico></button></div>
-    </div>
+    <div class="wrap"><div class="section-line"><h2 id="category-title">Categorías</h2></div>
+    <div class="category-stage">
     <div class="category-rail" ref="track" id="category-track" :class="{'static-rail':!circular}" @keydown="keyboard"
-      @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="pointerUp" @pointercancel="cancelDrag" @click.capture="guardClick" @dragstart.prevent>
+      @focusin="focused = $event.target.matches(':focus-visible')" @focusout="focused = false"
+      @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="pointerUp" @pointerleave="leaveTrack" @pointercancel="cancelDrag" @lostpointercapture.self="cancelDrag" @click.capture="guardClick" @dragstart.prevent>
       <a v-for="card in cards" :key="card.key" :href="'#/coleccion/'+card.item.id" draggable="false"
-        :data-offset="card.offset" :tabindex="circular && card.offset!==0 ? -1 : 0" :style="{'--place':card.offset}" :inert="circular && Math.abs(card.offset)>1" :aria-hidden="circular && Math.abs(card.offset)>1 ? 'true':null">
+        :class="{'has-packshot':photos[card.item.id]}" :data-offset="card.offset" :tabindex="circular && card.offset!==0 ? -1 : 0" :style="{'--place':card.offset}" :inert="circular && Math.abs(card.offset)>1" :aria-hidden="circular && Math.abs(card.offset)>1 ? 'true':null">
         <span class="category-surface" aria-hidden="true"></span><span class="category-glyph" aria-hidden="true"><ico :n="card.item.id"></ico></span>
-        <span class="category-caption"><strong>{{card.item.name}}</strong><small>{{card.item.status==='soon'?'Próximamente':countIn(card.item)+(countIn(card.item)===1?' referencia':' referencias')}}</small></span>
-        <span class="category-enter" aria-hidden="true"><ico n="chev"></ico></span>
+        <span v-if="photos[card.item.id]" class="category-packshot" aria-hidden="true"><img :src="photos[card.item.id]" alt="" draggable="false" decoding="async" @error="failedPhotos.add($event.target.getAttribute('src'))"></span>
+        <span v-else-if="card.item.status==='soon' && card.item.id==='accesorios'" class="category-mystery" aria-hidden="true">?</span>
+        <span class="category-caption"><strong>{{card.item.name}}</strong>
+          <small v-if="card.item.status==='soon'" class="category-soon"><ico n="timer"></ico>Próximamente</small>
+          <small v-else>{{countIn(card.item)}} {{countIn(card.item)===1?'referencia':'referencias'}}</small>
+        </span>
       </a>
     </div>
-    <div v-if="circular" class="category-pages" aria-label="Elegir categoría"><button type="button" v-for="(item,i) in items" :key="item.id" :aria-label="'Centrar '+item.name" :aria-pressed="selected===i" @click="select(i)"><i></i></button></div>
-    <span class="sr-only" role="status">{{items[selected]?.name}}</span></div></section>`
+    <div v-if="circular" class="rail-controls"><button type="button" aria-label="Categorías anteriores" aria-controls="category-track" @click="move(-1)"><ico n="chev"></ico></button><button type="button" aria-label="Más categorías" aria-controls="category-track" @click="move(1)"><ico n="chev"></ico></button></div>
+    </div>
+    <div v-if="circular" class="category-pagination">
+      <div class="category-pages" aria-label="Elegir categoría"><button type="button" v-for="(item,i) in items" :key="item.id" :aria-label="'Centrar '+item.name" :aria-pressed="selected===i" @click="select(i)"><i></i></button></div>
+      <button v-if="!paused" type="button" class="category-playback" :aria-label="stopped?'Reanudar rotación automática':'Pausar rotación automática'" aria-controls="category-track" @click="stopped=!stopped"><i :class="{'is-stopped':stopped}" aria-hidden="true"></i></button>
+    </div>
+    <span class="sr-only" role="status">{{announcement}}</span></div></section>`
 };
