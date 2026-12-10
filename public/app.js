@@ -33,7 +33,7 @@ function variantSummary(p){
  if(sizes.length===2&&flavors.length<=1)return sizes.join(' / ')+(flavors.length?' · '+flavors[0]:'');
  return p.variants.length===1?p.variants[0].name:p.variants.length+' opciones';
 }
-const Grid={props:{products:Array,favorites:Array,store:Boolean},emits:['open','quick','save'],components:{Ico:Icon},setup:()=>({productPrice,variantSummary,cover:p=>p.gallery?.[0]}),template:`<div class="product-grid"><article class="product-card" v-for="p in products" :key="p.id"><button type="button" class="save-heart" :aria-label="(favorites.includes(p.id)?'Quitar de favoritos ':'Guardar en favoritos ')+p.name" :aria-pressed="favorites.includes(p.id)" @click="$emit('save',p.id)"><ico n="heart"></ico></button><a :href="'#/producto/'+p.id" class="product-link"><div class="pack"><img v-if="!store&&cover(p)" class="card-scene" :src="cover(p).thumb||cover(p).src" loading="lazy" alt=""><img :class="{'alternate-pack':!store&&cover(p)}" loading="lazy" :src="p.image||'/media/symbol.webp'" :alt="p.name"></div><div class="card-info"><small>{{p.brand}}</small><h3>{{p.name}}</h3><p>{{variantSummary(p)}}</p><div v-if="store" class="rating" :aria-label="p.reviewCount>0?'Calificación '+p.stars+' de 5':'Sin valoraciones'"><span aria-hidden="true">{{p.reviewCount>0?'★'.repeat(Math.round(p.stars))+'☆'.repeat(5-Math.round(p.stars)):'☆☆☆☆☆'}}</span><small>{{p.reviewCount>0?p.stars+'/5 · '+p.reviewCount:'Sin reseñas'}}</small></div><strong>{{productPrice(p)}}</strong></div></a><button class="quick-add" :aria-label="(!store&&p.variants.length>1?'Elegir presentación de ':'Agregar al carrito ')+p.name" @click="!store&&p.variants.length>1?$emit('open',p.id):$emit('quick',p)"><span>{{!store&&p.variants.length>1?'Elegir opciones':'Agregar al carrito'}}</span><b aria-hidden="true">+</b></button></article></div>`};
+const Grid={props:{products:Array,favorites:Array,store:Boolean},emits:['open','quick','save'],components:{Ico:Icon},setup:()=>({productPrice,variantSummary,cover:p=>p.gallery?.[0]}),template:`<div class="product-grid"><article class="product-card" v-for="(p,index) in products" :key="p.id"><button type="button" class="save-heart" :aria-label="(favorites.includes(p.id)?'Quitar de favoritos ':'Guardar en favoritos ')+p.name" :aria-pressed="favorites.includes(p.id)" @click="$emit('save',p.id)"><ico n="heart"></ico></button><a :href="'#/producto/'+p.id" class="product-link"><div class="pack" v-reveal="store ? false : (index % 4) * 65"><img v-if="!store&&cover(p)" class="card-scene" :src="cover(p).thumb||cover(p).src" loading="lazy" alt=""><img :class="{'alternate-pack':!store&&cover(p)}" loading="lazy" :src="p.image||'/media/symbol.webp'" :alt="p.name"></div><div class="card-info"><small>{{p.brand}}</small><h3>{{p.name}}</h3><p>{{variantSummary(p)}}</p><div v-if="store" class="rating" :aria-label="p.reviewCount>0?'Calificación '+p.stars+' de 5':'Sin valoraciones'"><span aria-hidden="true">{{p.reviewCount>0?'★'.repeat(Math.round(p.stars))+'☆'.repeat(5-Math.round(p.stars)):'☆☆☆☆☆'}}</span><small>{{p.reviewCount>0?p.stars+'/5 · '+p.reviewCount:'Sin reseñas'}}</small></div><strong>{{productPrice(p)}}</strong></div></a><button class="quick-add" :aria-label="(!store&&p.variants.length>1?'Elegir presentación de ':'Agregar al carrito ')+p.name" @click="!store&&p.variants.length>1?$emit('open',p.id):$emit('quick',p)"><span>{{!store&&p.variants.length>1?'Elegir opciones':'Agregar al carrito'}}</span><b aria-hidden="true">+</b></button></article></div>`};
 const sizeOf=v=>v?.name.split(' · ')[0]||'';
 const flavorOf=v=>v?.name.split(' · ').slice(1).join(' · ')||'';
 const getBasket=()=>{try{const v=JSON.parse(localStorage.getItem('atlas-market-bag-v1')||'[]');return Array.isArray(v)?v.filter(l=>l&&typeof l.p==='string'&&typeof l.v==='string'&&Number.isInteger(l.qty)&&l.qty>0&&l.qty<=99):[]}catch{return []}};
@@ -44,7 +44,7 @@ ClubJournal.components.Ico=Icon;
 ClubTraining.components={Ico:Icon};
 const reveal = {
  mounted(el, binding) {
-   if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || !('IntersectionObserver' in window)) return;
+   if (binding.value === false || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || !('IntersectionObserver' in window)) return;
    el.dataset.reveal = 'waiting';
    el.style.setProperty('--reveal-delay', (Number(binding.value) || 0) + 'ms');
    const observer = new IntersectionObserver(([entry]) => {
@@ -56,6 +56,8 @@ const reveal = {
  },
  unmounted(el) { el.atlasReveal?.disconnect(); }
 };
+Grid.directives = {reveal};
+ClubJournal.directives = {reveal};
 const disclose = {
  mounted(el) {
    const summary = el.querySelector('summary'), body = el.querySelector('.identity-answer');
@@ -94,7 +96,7 @@ const disclose = {
  unmounted(el) { el.atlasStopDisclosure?.(); }
 };
 CategoryCarousel.components={Ico:Icon};
-createApp({directives:{reveal,disclose},components:{CategoryCarousel,CookieNotice,CampaignMedia,Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,ClubTraining,OrderDesk,SectionCompass,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
+createApp({directives:{reveal,disclose,atlasMark},components:{CategoryCarousel,CookieNotice,CampaignMedia,Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,ClubTraining,OrderDesk,SectionCompass,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
  const collections=ref([]),products=ref([]),isReady=ref(false),loadError=ref(''),revision=ref(0);
  const route=ref('home'),routeId=ref(''),brand=ref(''),sort=ref(''),variantId=ref(''),qty=ref(1),infoView=ref(false);
  const panel=ref(''),query=ref(''),searchInput=ref(null),dialog=ref(null),returnFocus=ref(null),announcement=ref(''),cart=ref(getBasket()),checking=ref(false),checkoutError=ref('');

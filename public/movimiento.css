@@ -1,0 +1,61 @@
+/* La misma diagonal del símbolo enlaza la tipografía, el producto y el club. */
+.market-cover .cover-constellation {
+  position:absolute; z-index:-1; pointer-events:none;
+  width:clamp(110px,11vw,198px); height:auto; aspect-ratio:1.18;
+  bottom:3%; right:50%; transform:translateX(5%);
+}
+.market-cover.has-constellation::after {opacity:0}
+.cover-line {overflow:hidden; padding-block:.09em; margin-block:-.09em}
+.cover-line > i {display:block; font:inherit; transform-origin:12% 100%}
+.club-shutter {display:none}
+
+@media (max-width:620px) {
+  .market-cover .cover-constellation {
+    width:clamp(66px,19vw,100px); bottom:1.5%; right:4%; transform:none; opacity:.83;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-paused):not(.atlas-arrival) .cover-line > i {
+    animation:atlas-cover-type .76s cubic-bezier(.16,.78,.2,1) backwards;
+  }
+  html:not(.motion-paused):not(.atlas-arrival) .cover-line + .cover-line > i {animation-delay:105ms}
+  html:not(.motion-paused) .home-products .pack[data-reveal="waiting"] {opacity:.58;transform:translateY(14px) scale(.98)}
+  html:not(.motion-paused) .home-products .pack[data-reveal="entered"] {
+    animation:atlas-pack-entrance .62s cubic-bezier(.2,.76,.25,1) var(--reveal-delay,0ms) backwards;
+  }
+  html:not(.motion-paused) .club-dispatch-art[data-reveal] .club-shutter {
+    display:flex; position:absolute; inset:0 -18%; pointer-events:none;
+    transform:skewX(-18deg); overflow:visible;
+  }
+  html:not(.motion-paused) .club-dispatch-art[data-reveal="entered"] .club-shutter {
+    animation:atlas-retire-shutter .9s step-end forwards;
+  }
+  .club-shutter i {
+    flex:1; margin-right:-2px; background:#203c53;
+    box-shadow:inset -2px 0 #82c9ea;
+  }
+  .club-dispatch-art[data-reveal="entered"] .club-shutter i {
+    animation:atlas-club-shutter .62s cubic-bezier(.5,.06,.22,1) both;
+  }
+  .club-dispatch-art .club-shutter i:nth-child(2) {background:#315670;animation-delay:.08s}
+  .club-dispatch-art .club-shutter i:nth-child(3) {background:#416a84;animation-delay:.16s}
+}
+@keyframes atlas-cover-type {
+  from {transform:translateY(105%) rotate(2.2deg);opacity:.35}
+  to {transform:translateY(0) rotate(0);opacity:1}
+}
+@keyframes atlas-pack-entrance {
+  from {transform:translateY(14px) scale(.98);opacity:.58}
+  to {transform:none;opacity:1}
+}
+@keyframes atlas-club-shutter {from {transform:translateY(0)} to {transform:translateY(-104%)}}
+@keyframes atlas-retire-shutter {to {visibility:hidden}}
+
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html:not(.motion-paused) .home-products .product-link:is(:hover,:focus-visible) .alternate-pack {
+    opacity:1; transform:translateY(-3%) rotate(-3deg) scale(1.025);
+    filter:drop-shadow(0 12px 8px #18374a27);
+    transition:opacity .23s,transform .52s cubic-bezier(.2,.76,.23,1),filter .5s;
+  }
+  .home-products .product-link:is(:hover,:focus-visible) .card-scene {opacity:0}
+}
