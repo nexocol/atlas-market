@@ -151,34 +151,63 @@
 
 .featured-flight {position:relative;scroll-margin-top:var(--atlas-top,96px)}
 .featured-flight .home-products {position:relative}
+.flight-heading {min-height:44px}
+.flight-studio,.featured-flight .flight-skip {display:none}
 .flight-layer {position:absolute;inset:0;visibility:hidden;pointer-events:none}
 .flight-jar {position:absolute;top:0;left:0;display:block;transform-origin:center}
 .flight-jar img {position:absolute;width:1px;height:1px;opacity:0}
 .flight-jar canvas {display:block;width:100%;height:100%}
-.featured-flight .flight-skip {
-  position:absolute;top:clamp(12px,2vw,26px);right:clamp(17px,4vw,62px);
-  display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:5px 10px;
-  color:#38536a;font:600 .78rem/1.15 AtlasText,Arial,sans-serif;border-radius:24px;
-}
-.flight-skip span {display:grid;place-items:center;border:1px solid #aabcc9;border-radius:50%;width:23px;height:23px}
-.flight-skip:is(:hover,:focus-visible) span {color:white;background:#244a69}
+.flight-foot,.flight-label {position:absolute;pointer-events:none}
+.flight-foot {top:0;left:0;height:13px;background:radial-gradient(ellipse,#020a14b8,transparent 69%)}
+.flight-label {transform:translateX(-50%);text-align:center;color:#fff}
+.flight-label small,.flight-label strong {display:block}
+.flight-label small {color:#b9d3e6;font:650 clamp(.63rem,.72vw,.75rem)/1.3 AtlasText,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.flight-label strong {margin:5px auto 0;max-width:24ch;font:550 clamp(.82rem,1.1vw,1.16rem)/1.18 AtlasText,Arial,sans-serif;text-wrap:balance}
 @media(prefers-reduced-motion:no-preference) {
   .featured-flight.has-flight::after {content:"";display:block;height:var(--flight-distance)}
   .has-flight .feature-pin {position:sticky;top:var(--atlas-top,96px);isolation:isolate}
-  .has-flight .feature-pin::before {
-    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--flight-floor);
-    background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f6f9fa 56%,transparent 83%),
-               linear-gradient(180deg,#fff,#eef3f6 67%,#fff);
+  .has-flight .flight-studio {
+    position:absolute;inset:0 0 auto;z-index:1;display:block;height:var(--flight-room);overflow:hidden;
+    pointer-events:none;clip-path:polygon(0 var(--flight-curtain-left),100% var(--flight-curtain-right),100% 100%,0 100%);
+    background:radial-gradient(ellipse at 53% 62%,#476981 0%,#2a4b63 34%,transparent 74%),
+      linear-gradient(115deg,#101e30 6%,#2a4862 55%,#12253a 100%);
   }
-  .has-flight .featured-list .section-line {opacity:var(--flight-title);animation:none!important}
-  .has-flight .featured-list .product-grid {opacity:var(--flight-cards)}
+  .has-flight .flight-studio::before {
+    content:"";position:absolute;right:-4%;top:-15%;width:min(59vw,890px);height:100%;
+    background:linear-gradient(155deg,#d6eeff4d 7%,#adcbdd10 61%,transparent 90%);
+    -webkit-mask:url('/media/symbol.webp') center / contain no-repeat;mask:url('/media/symbol.webp') center / contain no-repeat;
+  }
+  .flight-lanes {position:absolute;inset:0;overflow:hidden}
+  .flight-lanes::before,.flight-lanes::after {
+    content:"";position:absolute;left:-20%;bottom:-35%;width:145%;height:70%;transform:rotate(-8deg);
+    background:repeating-radial-gradient(ellipse at 51% 100%,transparent 0 4.8%,#b3d7e654 4.95%,transparent 5.15% 7.3%);
+    -webkit-mask-image:linear-gradient(0deg,#000 0%,#000 62%,transparent 96%);
+    mask-image:linear-gradient(0deg,#000 0%,#000 62%,transparent 96%);
+  }
+  .flight-lanes::after {left:45%;bottom:-51%;transform:rotate(14deg);opacity:.35}
+  .has-flight .flight-studio::after {content:"";position:absolute;height:2px;bottom:0;left:0;width:100%;transform-origin:left;transform:scaleX(var(--flight-travel));background:linear-gradient(90deg,transparent,#9ccbe3 80%,#cdfaff)}
+  .has-flight .flight-heading {position:relative;z-index:3;align-items:center}
+  .has-flight.light-heading .flight-heading h2,.has-flight.light-heading .flight-skip {color:#f6fbff}
+  .has-flight:not(.flight-landed) .flight-heading .textlink {display:none}
+  .has-flight:not(.flight-landed) .flight-skip {display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:42px;padding:4px 1px;color:inherit;font:600 .78rem/1.2 AtlasText,Arial,sans-serif}
+  .has-flight.light-heading:not(.flight-landed) .flight-skip {color:#f6fbff}
+  .flight-skip span {display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:24px;height:24px;transition:transform .18s}
+  .flight-skip:is(:hover,:focus-visible) span {transform:translateY(3px)}
+  .has-flight .featured-list {position:relative;z-index:0}
+  .has-flight:not(.flight-landed) .featured-list {clip-path:inset(0 0 max(0px,calc(100% - var(--flight-room))) 0)}
+  .has-flight .flight-layer {z-index:2}
+  .has-flight:not(.flight-landed) .quick-add,.has-flight:not(.flight-landed) .save-heart {opacity:var(--flight-cards)}
   .has-flight .featured-list .pack {animation:none!important;transform:none!important;opacity:1!important}
   .has-flight:not(.flight-landed) .featured-list .pack img {opacity:var(--flight-photo)}
   .has-flight:not(.flight-landed) .featured-list .pack .alternate-pack {opacity:0}
   .has-flight:not(.flight-landed) .flight-layer {visibility:visible}
-  .has-flight .flight-jar {opacity:var(--flight-actors);pointer-events:auto;filter:drop-shadow(0 10px 7px #223d4f23)}
-  .has-flight .flight-jar:focus-visible {outline:2px solid #18598c;outline-offset:3px;border-radius:8px}
-  .has-flight .flight-skip {pointer-events:auto}
+  .has-flight .flight-jar {pointer-events:auto;filter:drop-shadow(0 6px 5px #0c1a292b)}
+  .has-flight .flight-jar:focus-visible {outline:2px solid #58b9f3;outline-offset:3px;border-radius:8px}
 }
-
-.flight-foot {position:absolute;top:0;left:0;height:12px;opacity:var(--flight-floor);pointer-events:none;background:radial-gradient(ellipse,#29475b30,transparent 70%)}
+@media(max-width:580px) {
+  .has-flight .flight-heading {gap:7px}
+  .has-flight .flight-heading h2 {max-width:15ch}
+  .has-flight:not(.flight-landed) .flight-skip {gap:5px;font-size:.72rem}
+  .flight-label strong {font-size:.83rem}
+  .has-flight .flight-studio::before {right:-19%;width:107vw}
+}

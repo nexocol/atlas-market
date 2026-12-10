@@ -213,131 +213,151 @@ const JarStage={
   </nav>`
 };
 
-// A short sticky stage ends at the actual positions of the shopping grid.
+// The same four photographs travel from the studio into their live catalogue cards.
 const FeaturedFlight={
   props:{products:Array,paused:Boolean},
   setup(props) {
     const track=Vue.ref(null),sheet=Vue.ref(null),list=Vue.ref(null),layer=Vue.ref(null);
     const canTurn=Vue.computed(()=>props.products.length>=2 && props.products.every(p=>jarPhotos.has(p.image)));
-    let actors=[],distance=0,header=0,frame=0,near=false,ready=false,ended=false;
-    let resize,intersection,sizeFrame=0,disposed=false;
     const surfaces=new WeakMap();
     const clamp=v=>Math.max(0,Math.min(1,v));
     const ease=v=>{const t=clamp(v);return t*t*(3-2*t)};
+    let actors=[],distance=0,header=0,frame=0,sizeFrame=0,near=false,ready=false;
+    let displayed=0,previousTime=0,firstSeen=null,disposed=false,resize,intersection;
     function leaveStage() {
-      ready=false;ended=false;actors=[];
-      track.value?.classList.remove('has-flight','flight-landed');
+      ready=false;actors=[];firstSeen=null;previousTime=0;
+      track.value?.classList.remove('has-flight','flight-landed','light-heading');
       if(list.value) list.value.inert=false;
       if(layer.value) layer.value.inert=true;
     }
     function measure() {
       if(disposed || !sheet.value) return;
-      if(props.paused || !canTurn.value || innerHeight<440 || !window.IntersectionObserver || !window.ResizeObserver) {
+      if(props.paused || !canTurn.value || innerHeight<460 || !window.IntersectionObserver || !window.ResizeObserver) {
         leaveStage();return;
       }
       const seats=[...list.value.querySelectorAll('.pack')];
       const figures=[...(layer.value?.querySelectorAll('.flight-jar')||[])];
       if(seats.length!==props.products.length || figures.length!==seats.length) {leaveStage();return}
-      const shell=sheet.value.getBoundingClientRect();
+      if(figures.some(figure=>!figure.querySelector('img').naturalWidth)) {leaveStage();return}
       header=document.querySelector('.top').offsetHeight;
-      const stageHeight=Math.min(shell.height,innerHeight-header-12,485);
-      const grid=list.value.querySelector('.product-grid').getBoundingClientRect();
-      const columns=getComputedStyle(list.value.querySelector('.product-grid')).gridTemplateColumns.split(' ').length;
-      const rows=Math.ceil(seats.length/columns);
+      if(!ready && track.value.getBoundingClientRect().bottom<=header) return;
+      // Measure the final, untransformed card boxes rather than their entrance pose.
+      track.value.classList.add('has-flight');
+      const shell=sheet.value.getBoundingClientRect();
+      const room=innerHeight-header;
+      const grid=list.value.querySelector('.product-grid');
+      const bounds=grid.getBoundingClientRect();
+      const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const rows=Math.ceil(seats.length/cols);
+      const top=sheet.value.querySelector('.section-line').getBoundingClientRect().bottom-shell.top;
+      const bottom=room-Math.min(room*.13,94);
+      const rowHeight=Math.max(130,(bottom-top)/rows);
       const next=[];
       for(let i=0;i<seats.length;i++) {
         const pack=seats[i].getBoundingClientRect(),figure=figures[i],photo=figure.querySelector('img');
         if(!photo.complete || !photo.naturalWidth || !pack.width) {leaveStage();return}
-        const ratio=photo.naturalWidth/photo.naturalHeight;
-        const cell=grid.width/Math.min(columns,seats.length);
-        const row=Math.floor(i/columns),col=i%columns;
-        const rowSize=Math.min(columns,seats.length-row*columns);
+        const ratio=photo.naturalWidth/photo.naturalHeight,row=Math.floor(i/cols);
+        const rowSize=Math.min(cols,seats.length-row*cols),cell=bounds.width/rowSize;
         const direction=i%2===0?-1:1;
-        const startHeight=Math.min(rows>1?stageHeight*.335:stageHeight*.58,cell*(rows>1?1.03:1.22),270);
+        const startHeight=Math.min(rowHeight*(rows>1?.61:.65),cell*.83/ratio,rows>1?218:325);
         const endHeight=Math.min(pack.height*.75,pack.width*.64/ratio);
-        const x0=grid.left-shell.left+grid.width*((col+.5)/rowSize)+direction*cell*.055;
-        const y0=rows>1?stageHeight*(.28+row*.46)+direction*6:stageHeight*(.45+direction*.075);
+        const x0=bounds.left-shell.left+cell*(i%cols+.5);
+        const y0=top+rowHeight*(row+.47)+direction*Math.min(rows>1?5:22,rowHeight*.044);
         let draw=surfaces.get(photo);
         if(!draw) {
           draw=makeJarSurface(photo,figure.querySelector('canvas'));
           if(!draw){leaveStage();return}
           surfaces.set(photo,draw);
         }
+        const shadow=figure.previousElementSibling,label=figure.nextElementSibling;
+        const labelTop=top+rowHeight*(row+.51)+startHeight*.54+6;
+        label.style.width=(cell-10)+'px';
+        label.style.left=x0+'px';label.style.top=labelTop+'px';
         figure.style.width=(endHeight*ratio)+'px';figure.style.height=endHeight+'px';
-        const shadow=figure.previousElementSibling;
-        shadow.style.width=(endHeight*ratio*.87)+'px';
-        next.push({figure,shadow,endHeight,draw,direction,x0,y0,x1:pack.left-shell.left+pack.width/2,
-          y1:pack.top-shell.top+pack.height/2,scale:startHeight/endHeight,arc:Math.min(32,cell*.095)});
+        shadow.style.width=(endHeight*ratio*1.2)+'px';
+        next.push({figure,shadow,label,endHeight,draw,direction,x0,y0,x1:pack.left-shell.left+pack.width/2,
+          y1:pack.top-shell.top+pack.height/2,scale:startHeight/endHeight,arc:Math.min(rows>1?12:27,cell*.075)});
       }
       actors=next;
-      distance=Math.round(Math.max(220,Math.min(520,(innerHeight-header)*.61)));
-      // A deep link to a later section should not shift as the photos finish loading.
-      if(!ready && track.value.getBoundingClientRect().bottom<=header) return;
+      distance=Math.round(Math.max(840,Math.min(1880,room*(rows>1?1.58:1.95))));
       track.value.style.setProperty('--flight-distance',distance+'px');
-      track.value.classList.add('has-flight');ready=true;paint();
+      track.value.style.setProperty('--flight-room',room+'px');
+      ready=true;paint(performance.now(),true);
     }
-    function requestMeasure() {
+    function requestMeasure(){
       if(!sizeFrame && !disposed) sizeFrame=requestAnimationFrame(()=>{sizeFrame=0;measure()});
     }
-    function paint() {
-      frame=0;
+    function paint(time,immediate=false) {
       if(!ready || disposed || document.hidden) return;
-      const progress=clamp((header-track.value.getBoundingClientRect().top)/distance);
-      const landed=progress>=.985;
+      const rect=track.value.getBoundingClientRect();
+      const approach=clamp((innerHeight-rect.top)/Math.max(1,innerHeight-header));
+      const target=clamp((header-rect.top)/distance);
+      if(approach>0 && firstSeen===null) firstSeen=time;
+      const entry=firstSeen===null?0:Math.min(approach,clamp((time-firstSeen)/650));
+      const dt=Math.min(80,Math.max(0,time-previousTime));
+      if(immediate || !previousTime || target===1 || rect.bottom<header) displayed=target;
+      else displayed+=(target-displayed)*(1-Math.exp(-dt/100));
+      if(Math.abs(displayed-target)<.0008) displayed=target;
+      previousTime=time;
+      const progress=displayed,settle=ease((progress-.39)/.46);
+      const turn=ease(progress/.66),studio=1-ease((progress-.57)/.31);
+      const cards=ease((progress-.65)/.22),photo=ease((progress-.85)/.09);
+      const landed=progress>=.945;
       track.value.classList.toggle('flight-landed',landed);
+      track.value.classList.toggle('light-heading',studio>.88);
       if(landed && layer.value.contains(document.activeElement)) {
         const index=actors.findIndex(a=>a.figure===document.activeElement);
         list.value.inert=false;
         list.value.querySelectorAll('.product-link')[Math.max(0,index)]?.focus({preventScroll:true});
-      }
-      if(!landed && list.value.contains(document.activeElement)) {
+      } else if(!landed && list.value.contains(document.activeElement)) {
         const index=[...list.value.querySelectorAll('.product-card')].indexOf(document.activeElement.closest('.product-card'));
         layer.value.inert=false;
         actors[Math.max(0,index)]?.figure.focus({preventScroll:true});
       }
       layer.value.inert=landed;list.value.inert=!landed;
-      if(landed && ended) return;
-      ended=landed;
-      const settle=ease((progress-.35)/.49),turn=ease(progress/.55);
-      const pane=ease((progress-.68)/.26),dissolve=ease((progress-.83)/.15);
       const css=track.value.style;
-      css.setProperty('--flight-title',ease((progress-.55)/.27));
-      css.setProperty('--flight-cards',pane);
-      css.setProperty('--flight-photo',dissolve);
-      css.setProperty('--flight-actors',1-dissolve);
-      css.setProperty('--flight-floor',1-pane);
-      for(const a of actors) {
-        const x=a.x0+(a.x1-a.x0)*settle+a.direction*Math.sin(turn*Math.PI)*a.arc*(1-settle);
-        const y=a.y0+(a.y1-a.y0)*settle+Math.sin(turn*Math.PI)*a.arc*.65*(1-settle);
-        const scale=a.scale+(1-a.scale)*settle;
-        const roll=a.direction*(-14+31*turn)*(1-settle);
-        const floorY=y+a.endHeight*scale*.52+9*(1-settle);
-        a.shadow.style.transform='translate('+x.toFixed(2)+'px,'+floorY.toFixed(2)+'px) translateX(-50%) scaleX('+scale.toFixed(4)+')';
+      css.setProperty('--flight-cards',cards);
+      css.setProperty('--flight-photo',progress>=.85?1:0);
+      css.setProperty('--flight-curtain-left',((1-studio)*108-3)+'%');
+      css.setProperty('--flight-curtain-right',((1-studio)*108-7)+'%');
+      css.setProperty('--flight-travel',(.16+.84*progress).toFixed(3));
+      if(!landed) actors.forEach((a,i)=>{
+        const arrival=ease((entry-i*.045)/.78);
+        const wait=(1-arrival)*(1-settle);
+        const arc=Math.sin(turn*Math.PI)*(1-settle);
+        const x=a.x0+(a.x1-a.x0)*settle+a.direction*a.arc*(arc+wait*.55);
+        const y=a.y0+(a.y1-a.y0)*settle+a.arc*.6*arc+36*wait;
+        const scale=(a.scale+(1-a.scale)*settle)*(1-.13*wait);
+        const roll=a.direction*(-13+31*turn+24*wait)*(1-settle);
+        const floorY=y+a.endHeight*scale*.51+12*(1-settle);
+        a.shadow.style.transform='translate('+x+'px,'+floorY+'px) translateX(-50%) scaleX('+scale+')';
+        a.shadow.style.opacity=arrival*studio;
+        a.label.style.opacity=ease((entry-i*.045-.14)/.57)*(1-ease((progress-.52)/.19));
+        a.figure.style.opacity=(.15+.85*arrival)*(1-photo);
         a.figure.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) translate(-50%,-50%) rotate('+roll.toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
-        if(!landed) a.draw(a.direction*(-33+67*turn)*(1-settle));
-      }
+        a.draw(a.direction*(-25+63*turn+49*wait)*(1-settle));
+      });
+      if(near && (displayed!==target || (firstSeen!==null && time-firstSeen<670))) schedule();
     }
-    function schedule(){if(near && ready && !frame && !document.hidden) frame=requestAnimationFrame(paint)}
+    function schedule(){
+      if(near && ready && !frame && !document.hidden) frame=requestAnimationFrame(time=>{frame=0;paint(time)});
+    }
     function skip() {
-      if(!ready) return;
       const top=scrollY+track.value.getBoundingClientRect().top-header+distance+1;
       window.scrollTo({top,behavior:'instant'});
-      paint();
+      paint(performance.now(),true);
       list.value.querySelector('.product-link')?.focus({preventScroll:true});
     }
     Vue.onMounted(()=>{
       if(!window.IntersectionObserver || !window.ResizeObserver) return;
       intersection=new IntersectionObserver(([e])=>{
         near=e.isIntersecting;
-        if(near && !ready) measure();
-        else if(ready) paint();
+        if(near && !ready) measure();else if(ready) paint(performance.now(),true);
       },{rootMargin:'150px 0px'});
       intersection.observe(track.value);
       resize=new ResizeObserver(requestMeasure);resize.observe(sheet.value);resize.observe(document.querySelector('.top'));
-      window.addEventListener('scroll',schedule,{passive:true});
-      window.addEventListener('resize',requestMeasure,{passive:true});
-      document.addEventListener('visibilitychange',schedule);
-      measure();
+      window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',requestMeasure,{passive:true});
+      document.addEventListener('visibilitychange',schedule);measure();
     });
     Vue.watch(()=>[props.paused,...props.products.map(p=>p.id+'|'+p.image)],measure,{flush:'post'});
     Vue.onBeforeUnmount(()=>{
@@ -345,15 +365,20 @@ const FeaturedFlight={
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',requestMeasure);
       document.removeEventListener('visibilitychange',schedule);
     });
-    return {track,sheet,list,layer,canTurn,measure,skip};
+    return {track,sheet,list,layer,canTurn,requestMeasure,skip};
   },
-  template:`<section ref="track" class="featured-flight" data-stop="Productos" id="destacados" aria-label="Productos destacados">
-    <div class="feature-pin"><div class="wrap home-products" ref="sheet">
-      <div class="featured-list" ref="list"><slot></slot></div>
-      <div v-if="canTurn && !paused" ref="layer" class="flight-layer" inert>
-        <template v-for="p in products" :key="p.id+'|'+p.image"><i class="flight-foot" aria-hidden="true"></i><a class="flight-jar" :href="'#/producto/'+p.id" :aria-label="'Ver '+p.name"><img :src="p.image" alt="" @load="measure" @error="measure"><canvas aria-hidden="true"></canvas></a></template>
-        <button type="button" class="flight-skip" @click="skip">Ver productos <span aria-hidden="true">↓</span></button>
+  template:`<section ref="track" class="featured-flight" data-stop="Productos" id="destacados" aria-labelledby="flight-heading">
+    <div class="feature-pin"><div class="flight-studio" aria-hidden="true"><div class="flight-lanes"></div></div>
+      <div class="wrap home-products" ref="sheet">
+        <div class="section-line flight-heading"><h2 id="flight-heading">Productos destacados</h2>
+          <slot name="catalogo"></slot>
+          <button type="button" class="flight-skip" @click="skip">Ver productos <span aria-hidden="true">↓</span></button>
+        </div>
+        <div class="featured-list" ref="list"><slot></slot></div>
+        <div v-if="canTurn && !paused" ref="layer" class="flight-layer" inert>
+          <template v-for="p in products" :key="p.id+'|'+p.image"><i class="flight-foot" aria-hidden="true"></i><a class="flight-jar" :href="'#/producto/'+p.id" :aria-label="'Ver '+p.name"><img :src="p.image" alt="" @load="requestMeasure" @error="requestMeasure"><canvas aria-hidden="true"></canvas></a><div class="flight-label" aria-hidden="true"><small>{{p.brand}}</small><strong>{{p.name}}</strong></div></template>
+        </div>
       </div>
-    </div></div>
+    </div>
   </section>`
 };
