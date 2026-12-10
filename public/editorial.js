@@ -40,7 +40,7 @@ const clubWhatsApp=''; // The club will confirm its dedicated training number.
 const clubLink=message=>clubWhatsApp?'https://wa.me/'+clubWhatsApp+'?text='+encodeURIComponent(message):'https://ig.me/m/atlasclubco';
 const ClubJournal={
  components:{CampaignMedia}, props:{full:Boolean,paused:Boolean,media:Object},setup(){return {clubLink}},
- template:`<section data-stop="Atlas Club" class="club-feature" aria-labelledby="club-name"><div class="wrap club-feature-layout"><div class="club-feature-copy"><span class="brand-kicker"><i></i>Atlas Club</span><component :is="full?'h1':'h2'" id="club-name">Donde comienza la evolución</component><p>Atlas Club nace de una visión: acompañar a las personas en su proceso de entrenamiento, ayudándolas a construir hábitos, desarrollar su potencial y alcanzar nuevas metas.</p><p>Hoy seguimos impulsando esa filosofía a través de nuestros programas de entrenamiento online y presencial.</p><div class="feature-actions"><a v-if="!full" class="action-black" href="#/club">Conoce Atlas Club</a><a class="action-outline" :href="clubLink('Hola, quiero conocer los programas de entrenamiento de Atlas Club.')" target="_blank" rel="noopener"><ico n="chat"></ico>Hablar con Atlas Club</a></div></div><div class="club-feature-art"><campaign-media slot-name="club" :media="media" :paused="paused"></campaign-media><img class="club-stamp" src="/media/symbol.webp" alt=""></div></div></section>`
+ template:`<section data-stop="Atlas Club" class="club-dispatch" aria-labelledby="club-name"><div class="wrap club-dispatch-layout"><div class="club-dispatch-copy"><span class="brand-kicker"><i></i>Atlas Club</span><component :is="full?'h1':'h2'" id="club-name">Donde comienza la evolución</component><p>Atlas Club nace de una visión: acompañar a las personas en su proceso de entrenamiento, ayudándolas a construir hábitos, desarrollar su potencial y alcanzar nuevas metas.</p><p>Hoy seguimos impulsando esa filosofía a través de nuestros programas de entrenamiento online y presencial.</p><div class="feature-actions"><a v-if="!full" class="action-black" href="#/club">Conoce Atlas Club</a><a class="action-outline" :href="clubLink('Hola, quiero conocer los programas de entrenamiento de Atlas Club.')" target="_blank" rel="noopener"><ico n="chat"></ico>Hablar con Atlas Club</a></div></div><div class="club-dispatch-art"><campaign-media slot-name="club" :media="media" :paused="paused"></campaign-media><img class="club-stamp" src="/media/symbol.webp" alt=""></div></div></section>`
 };
 const ClubTraining={
  setup(){return {clubLink,clubInstagram,paths:[
@@ -62,4 +62,83 @@ const OrderDesk={setup(){const opened=Vue.ref(-1);const shipping=()=>{opened.val
   <div class="help-tickets"><article v-for="(t,i) in topics" :class="{unfolded:opened===i}">
   <button :aria-expanded="opened===i" :aria-controls="'answer-'+i" @click="opened=opened===i?-1:i"><span class="ticket-tag"><ico :n="t.icon"></ico>{{t.tag}}<b aria-hidden="true">{{opened===i?'−':'+'}}</b></span><strong>{{t.question}}</strong></button>
   <div class="ticket-answer" :id="'answer-'+i" :inert="opened!==i" :aria-hidden="opened!==i"><div><p>{{t.answer}}</p><a :href="t.href||wa(t.contact)" :target="t.href?null:'_blank'" rel="noopener">{{t.action}}</a></div></div></article></div></div></section>`
+};
+
+const CategoryCarousel = {
+  props: {items: Array, countIn: Function},
+  setup(props) {
+    const cursor = Vue.ref(0), track = Vue.ref(null);
+    const count = Vue.computed(() => props.items.length);
+    const circular = Vue.computed(() => count.value > 2);
+    const wrap = i => (i % count.value + count.value) % count.value;
+    const selected = Vue.computed(() => count.value ? wrap(cursor.value) : 0);
+    const cards = Vue.computed(() => {
+      if (!circular.value) return props.items.map((item, i) => ({item, key:i, offset:i}));
+      // Two invisible edge positions let a card enter the orbit without flying across its centre.
+      return [-2, -1, 0, 1, 2].map(offset => {
+        const key = cursor.value + offset;
+        return {key, offset, item:props.items[wrap(key)]};
+      });
+    });
+    function move(steps) {
+      if (circular.value) cursor.value += steps;
+    }
+    function select(i) {
+      const forward = wrap(i - selected.value);
+      move(forward > count.value / 2 ? forward - count.value : forward);
+    }
+    function keyboard(event) {
+      if (!circular.value || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === 'Home') select(0);
+      else if (event.key === 'End') select(count.value - 1);
+      else move(event.key === 'ArrowLeft' ? -1 : 1);
+      Vue.nextTick(() => track.value?.querySelector('[data-offset="0"]')?.focus({preventScroll:true}));
+    }
+    let start = null, suppressUntil = 0;
+    function pointerDown(event) {
+      if (!circular.value || !event.isPrimary || event.button !== 0) return;
+      suppressUntil = 0;
+      start = {id:event.pointerId, x:event.clientX, y:event.clientY, dragging:false};
+    }
+    function pointerMove(event) {
+      if (start?.id !== event.pointerId) return;
+      const dx = Math.abs(event.clientX - start.x), dy = Math.abs(event.clientY - start.y);
+      if (!start.dragging && dy > 12 && dy > dx) { start = null; return; }
+      if (!start.dragging && dx > 10 && dx > dy * 1.25) {
+        start.dragging = true;
+        track.value.setPointerCapture(event.pointerId);
+      }
+    }
+    function pointerUp(event) {
+      if (start?.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      if (start.dragging) {
+        if (Math.abs(dx) >= 30) move(dx < 0 ? 1 : -1);
+        suppressUntil = performance.now() + 400;
+      }
+      start = null;
+    }
+    function guardClick(event) {
+      if (performance.now() < suppressUntil) {event.preventDefault();event.stopPropagation()}
+    }
+    Vue.watch(() => props.items.map(c => c.id).join('/'), () => { cursor.value = 0; });
+    return {cursor, track, cards, circular, selected, move, select, keyboard, pointerDown, pointerMove, pointerUp,
+      cancelDrag:() => {start = null}, guardClick};
+  },
+  template: `<section v-if="items.length" data-stop="Categorías" id="colecciones" class="category-section" aria-labelledby="category-title">
+    <div class="wrap"><div class="section-line"><h2 id="category-title">Categorías</h2>
+      <div v-if="circular" class="rail-controls"><button type="button" aria-label="Categorías anteriores" aria-controls="category-track" @click="move(-1)"><ico n="chev"></ico></button><button type="button" aria-label="Más categorías" aria-controls="category-track" @click="move(1)"><ico n="chev"></ico></button></div>
+    </div>
+    <div class="category-rail" ref="track" id="category-track" :class="{'static-rail':!circular}" @keydown="keyboard"
+      @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="pointerUp" @pointercancel="cancelDrag" @click.capture="guardClick" @dragstart.prevent>
+      <a v-for="card in cards" :key="card.key" :href="'#/coleccion/'+card.item.id" draggable="false"
+        :data-offset="card.offset" :tabindex="circular && card.offset!==0 ? -1 : 0" :style="{'--place':card.offset}" :inert="circular && Math.abs(card.offset)>1" :aria-hidden="circular && Math.abs(card.offset)>1 ? 'true':null">
+        <span class="category-surface" aria-hidden="true"></span><span class="category-glyph" aria-hidden="true"><ico :n="card.item.id"></ico></span>
+        <span class="category-caption"><strong>{{card.item.name}}</strong><small>{{card.item.status==='soon'?'Próximamente':countIn(card.item)+(countIn(card.item)===1?' referencia':' referencias')}}</small></span>
+        <span class="category-enter" aria-hidden="true"><ico n="chev"></ico></span>
+      </a>
+    </div>
+    <div v-if="circular" class="category-pages" aria-label="Elegir categoría"><button type="button" v-for="(item,i) in items" :key="item.id" :aria-label="'Centrar '+item.name" :aria-pressed="selected===i" @click="select(i)"><i></i></button></div>
+    <span class="sr-only" role="status">{{items[selected]?.name}}</span></div></section>`
 };
