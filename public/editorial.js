@@ -166,7 +166,7 @@ const CategoryCarousel = {
         :class="{'has-packshot':photos[card.item.id]}" :data-offset="card.offset" :tabindex="circular && card.offset!==0 ? -1 : 0" :style="{'--place':card.offset}" :inert="circular && Math.abs(card.offset)>1" :aria-hidden="circular && Math.abs(card.offset)>1 ? 'true':null">
         <span class="category-surface" aria-hidden="true"></span><span class="category-glyph" aria-hidden="true"><ico :n="card.item.id"></ico></span>
         <span v-if="photos[card.item.id]" class="category-packshot" aria-hidden="true"><img :src="photos[card.item.id]" alt="" draggable="false" decoding="async" @error="failedPhotos.add($event.target.getAttribute('src'))"></span>
-        <span v-else-if="card.item.status==='soon' && card.item.id==='accesorios'" class="category-mystery" aria-hidden="true">?</span>
+        <span v-else-if="card.item.status==='soon'" class="category-mystery" aria-hidden="true">?</span>
         <span class="category-caption"><strong>{{card.item.name}}</strong>
           <small v-if="card.item.status==='soon'" class="category-soon"><ico n="timer"></ico>Próximamente</small>
           <small v-else>{{countIn(card.item)}} {{countIn(card.item)===1?'referencia':'referencias'}}</small>
