@@ -89,7 +89,7 @@ const ProductGuide = {
     return {topics,art};
   },
   template:`<section class="product-guide" data-stop="Guía" :aria-label="'Guía de '+product.name">
-    <div class="guide-cover"><img v-if="art" :src="art.src" alt="" loading="lazy"><div><span>{{product.brand}}</span><h2>Conoce tu<br><em>producto.</em></h2><p>{{product.name}} · {{variant.name}}</p></div></div>
+    <div class="guide-cover motion-step" v-reveal><img v-if="art" :src="art.src" alt="" loading="lazy"><div><span>{{product.brand}}</span><h2>Conoce tu<br><em>producto.</em></h2><p>{{product.name}} · {{variant.name}}</p></div></div>
     <div class="guide-folds"><details v-for="topic in topics" :key="topic.id" :name="'guia-'+product.id"><summary><i aria-hidden="true">{{topic.icon}}</i><strong>{{topic.title}}</strong><b aria-hidden="true"></b></summary>
        <div class="guide-answer"><template v-if="topic.id==='contents'"><p>{{product.details||product.description||product.name}}</p><div class="contents-label"><b>{{variant.name}}</b><span v-if="variant.servings">{{variant.servings}} porciones por envase</span></div></template>
        <template v-else-if="topic.id==='benefits'||topic.id==='audience'"><ul><li v-for="line in (topic.id==='benefits'?product.benefits:product.audience).split('\\n').filter(Boolean)">{{line}}</li></ul></template>
@@ -120,7 +120,7 @@ const MotionRibbon={
     return {windowEl,repeats,groupWidth,sports};
   },
   template:`<section v-if="items.length" :class="['motion-ribbon',kind+'-ribbon',{fixed:paused}]" :data-stop="kind==='brand'?'Marcas':null" :aria-label="title">
-    <h2 v-if="kind==='brand'" class="ribbon-title">{{title}}</h2>
+    <h2 v-if="kind==='brand'" class="ribbon-title motion-step" v-reveal>{{title}}</h2>
     <div class="ribbon-window" ref="windowEl"><div class="ribbon-belt" :style="{'--cycle-width':groupWidth+'px','--cycle-time':Math.max(8,groupWidth/24)+'s'}"><div class="ribbon-cycle" v-for="copy in repeats" :aria-hidden="copy===1?null:'true'" :key="copy">
     <div class="ribbon-unit" v-for="(item,i) in items" :key="item.name"><a :href="item.link" :aria-label="kind==='brand'?'Ver productos de '+item.name:item.name" :tabindex="copy===1?0:-1" :target="item.external?'_blank':null" :rel="item.external?'noopener':null">
     <template v-if="kind==='brand'"><img v-if="item.image" :src="item.image" :alt="item.name"><strong v-else>{{item.name}}</strong></template>

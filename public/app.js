@@ -56,8 +56,9 @@ const reveal = {
  },
  unmounted(el) { el.atlasReveal?.disconnect(); }
 };
-Grid.directives = {reveal};
-ClubJournal.directives = {reveal};
+for (const component of [Grid, ClubJournal, ClubTraining, OrderDesk, CategoryCarousel, ProductGuide, MotionRibbon]) {
+  component.directives = {...component.directives, reveal};
+}
 const disclose = {
  mounted(el) {
    const summary = el.querySelector('summary'), body = el.querySelector('.identity-answer');
@@ -96,7 +97,7 @@ const disclose = {
  unmounted(el) { el.atlasStopDisclosure?.(); }
 };
 CategoryCarousel.components={Ico:Icon};
-createApp({directives:{reveal,disclose,atlasMark},components:{CategoryCarousel,CookieNotice,CampaignMedia,Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,ClubTraining,OrderDesk,SectionCompass,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
+createApp({directives:{reveal,disclose,atlasMark,coverType},components:{JarStage,CategoryCarousel,CookieNotice,CampaignMedia,Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,ClubTraining,OrderDesk,SectionCompass,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
  const collections=ref([]),products=ref([]),isReady=ref(false),loadError=ref(''),revision=ref(0);
  const route=ref('home'),routeId=ref(''),brand=ref(''),sort=ref(''),variantId=ref(''),qty=ref(1),infoView=ref(false);
  const panel=ref(''),query=ref(''),searchInput=ref(null),dialog=ref(null),returnFocus=ref(null),announcement=ref(''),cart=ref(getBasket()),checking=ref(false),checkoutError=ref('');
@@ -202,6 +203,7 @@ createApp({directives:{reveal,disclose,atlasMark},components:{CategoryCarousel,C
  const countIn=c=>products.value.filter(p=>p.collection===c.id).length;
  const currentCollection=computed(()=>collections.value.find(c=>c.id===routeId.value&&route.value==='shop'));
  const available=computed(()=>products.value.filter(p=>collections.value.some(c=>c.id===p.collection&&c.status==='active')));
+ const jarSelection=computed(()=>available.value.filter(p=>jarPhotos.has(p.image)).slice(0,4));
  const brands=computed(()=>[...new Set(available.value.map(p=>p.brand).filter(Boolean))].sort());
  const priceCeiling=computed(()=>Math.max(1,...available.value.flatMap(p=>p.variants.map(v=>v.price||0))));
  function toggleCategory(id){
@@ -331,5 +333,5 @@ createApp({directives:{reveal,disclose,atlasMark},components:{CategoryCarousel,C
  function tilt(e){if(e.pointerType!=='mouse'||infoView.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--tilt',((e.clientX-b.left)/b.width-.5)*7+'deg')}
  function clearTilt(e){e.currentTarget.style.setProperty('--tilt','0deg')}
  onMounted(()=>{syncMotion();motionPreference.addEventListener('change',syncMotion);navigator.connection?.addEventListener('change',syncMotion);document.addEventListener('pointerdown',outsideContact);syncRoute();window.addEventListener('hashchange',syncRoute);load().then(()=>nextTick(scrollDestination))});onUnmounted(()=>{motionPreference.removeEventListener('change',syncMotion);navigator.connection?.removeEventListener('change',syncMotion);clearTimeout(leaveTimer);window.removeEventListener('hashchange',syncRoute);document.removeEventListener('pointerdown',outsideContact)});
- return {media,chosenCats,chosenBrands,priceCeiling,maxPrice,filtersOpen,toggleCategory,resetFilters,pendingProduct,quickVariant,shopQuick,confirmQuick,shopBenefits,shopSteps,repeatJump,cookieNotice,activeNav,goHome,revisitAbout,aboutVisit,brandItems,formulaFacts,socialRoot,contactToggle,dismissContact,contactEnter,contactLeave,contactFocusOut,toggleContact,storePolicies,related,nutrition,sourceLinks,policy,socialOpen,favorites,favOnly,saveFavorite,buyDirect,directPick,purchaseLines,purchaseCount,purchaseTotal,purchasePending,purchasePriced,startBasketCheckout,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,variantChip,collectionCover,collectionAlternate,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
+ return {media,chosenCats,chosenBrands,priceCeiling,maxPrice,filtersOpen,toggleCategory,resetFilters,pendingProduct,quickVariant,shopQuick,confirmQuick,shopBenefits,shopSteps,repeatJump,cookieNotice,activeNav,goHome,revisitAbout,aboutVisit,brandItems,formulaFacts,socialRoot,contactToggle,dismissContact,contactEnter,contactLeave,contactFocusOut,toggleContact,storePolicies,related,nutrition,sourceLinks,policy,socialOpen,favorites,favOnly,saveFavorite,buyDirect,directPick,purchaseLines,purchaseCount,purchaseTotal,purchasePending,purchasePriced,startBasketCheckout,route,routeId,collections,activeCollections,upcoming,poster,countIn,products,available,jarSelection,isReady,loadError,load,currentCollection,collectionName,collectionIcon:id=>paths[id]?id:'grid',filtered,brands,brand,sort,panel,dialog,announcement,close,show,trap,goCollections,goProduct,openBag,count,goSearch:openSearch,openSearch,qty,product,variant,sizes,flavors,selectSize,selectVariant,sizeOf,flavorOf,price,money,shownPhoto,infoView,wa,add,quickAdd,lines,total,pricedLines,pending,remove,cartQty,checkout,buyer,checkoutError,checking,query,searchResults,searchInput,panelTitle,paused,backToTop,compareProducts,selectCompare,pickedVariants,compareChoices,compareRows,compareLink,variantChip,collectionCover,collectionAlternate,productPrice,galleryItems,photoIndex,photoCaption,sceneSelected,choosePhoto,advancePhoto,swipeStart,swipeEnd,hasLabel,tilt,clearTilt}
 }}).mount('#app');

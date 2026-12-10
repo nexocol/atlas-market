@@ -85,3 +85,130 @@ const atlasMark = (() => {
   }
   return {mounted:mount, unmounted:canvas=>canvas.atlasCleanup?.()};
 })();
+
+// The headline's small, embedded font decodes before its first visible frame.
+// A failed font stays on one local face for the rest of that visit.
+const coverType = {
+  beforeMount(el) { el.dataset.type='waiting'; },
+  mounted(el) {
+    let finished=false;
+    function finish(state) {
+      if (finished) return;
+      finished=true;
+      clearTimeout(timer);
+      if (el.isConnected) el.dataset.type=state;
+    }
+    const timer=setTimeout(()=>finish('fallback'),1200);
+    if (!document.fonts) {finish('fallback');return}
+    document.fonts.load('400 36px AtlasCover','LA EVOLUCIÓN NUNCA TERMINA.')
+      .then(faces=>finish(faces.length?'ready':'fallback'),()=>finish('fallback'));
+  }
+};
+
+// Only front photographs with a transparent cylindrical silhouette can turn.
+// Other catalogue imagery continues to use its regular product presentation.
+const jarPhotos=new Set(['/media/nitro.webp','/media/platinum.webp','/media/on300.webp','/media/on600.webp','/media/iso.webp']);
+
+function makeJarSurface(photo,canvas) {
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if (!ctx || !photo.naturalWidth) return null;
+  const height=300, width=Math.round(height*photo.naturalWidth/photo.naturalHeight);
+  canvas.width=width;canvas.height=height;
+  ctx.drawImage(photo,0,0,width,height);
+  let original;
+  try {original=ctx.getImageData(0,0,width,height)} catch {return null}
+  const frame=ctx.createImageData(width,height);
+  const pixels=new Uint32Array(original.data.buffer), output=new Uint32Array(frame.data.buffer);
+  const rows=[];
+  for(let y=0;y<height;y++) {
+    const start=y*width;let left=0,right=width-1;
+    while(left<=right && original.data[(start+left)*4+3]<100) left++;
+    while(right>=left && original.data[(start+right)*4+3]<100) right--;
+    if(right-left<3) continue;
+    rows.push({start,left,right,radius:(right-left)/2,center:(left+right)/2});
+  }
+  // Look up the cylindrical depth once; scrolling only samples the photographed face.
+  const depth=Float32Array.from({length:1025},(_,i)=>Math.sqrt(Math.max(0,1-(i/512-1)**2)));
+  let lastAngle=null;
+  return angle=>{
+    const yaw=Math.round(angle*1.25)/1.25;
+    if (lastAngle===yaw) return;
+    lastAngle=yaw;
+    const rad=yaw*Math.PI/180, cosine=Math.cos(rad), sine=Math.sin(rad);
+    for(const {start,left,right,center,radius} of rows) {
+      for(let x=left;x<=right;x++) {
+        const normal=(x-center)/radius, z=depth[Math.round((normal+1)*512)];
+        const sourceNormal=z*cosine+normal*sine>0 ? normal*cosine-z*sine : Math.sign(normal);
+        const sx=Math.max(left,Math.min(right,Math.round(center+sourceNormal*radius)));
+        const index=start+x;
+        output[index]=(pixels[index]&0xff000000)|(pixels[start+sx]&0xffffff);
+      }
+    }
+    ctx.putImageData(frame,0,0);
+    // Soft side light follows the changing surface without masking the label.
+    ctx.save();
+    ctx.globalCompositeOperation='source-atop';
+    const light=ctx.createLinearGradient(0,0,width,0);
+    light.addColorStop(0,'rgba(12,24,36,.11)');
+    light.addColorStop(Math.max(.15,Math.min(.85,.50+sine*.4)),'rgba(255,255,255,0)');
+    light.addColorStop(1,'rgba(8,18,28,.15)');
+    ctx.fillStyle=light;ctx.fillRect(0,0,width,height);ctx.restore();
+  };
+}
+
+const JarStage={
+  props:{products:Array,paused:Boolean},
+  setup(props) {
+    const stage=Vue.ref(null);
+    const surfaces=new Map();
+    let observer,visible=false,frame=0,disposed=false;
+    function paint() {
+      frame=0;
+      const el=stage.value;
+      if(!el||!visible||document.hidden||props.paused) return;
+      const rect=el.getBoundingClientRect();
+      // Zero is the entrance; the full turn fits inside the visible banner.
+      const travel=Math.max(150,rect.top+scrollY+rect.height-84);
+      const t=Math.max(0,Math.min(1,scrollY/travel));
+      const phase=t*2-1;
+      const slots=el.querySelectorAll('.jar-slot');
+      slots.forEach((slot,i)=>{
+        const direction=i%2===0?-1:1;
+        slot.style.setProperty('--jar-roll',(direction*(phase*10+(i-1.5)*1.2)).toFixed(2)+'deg');
+        slot.style.setProperty('--jar-rise',(direction*(2+phase*10)).toFixed(2)+'px');
+        slot.style.setProperty('--jar-drift',(phase*direction*6).toFixed(2)+'px');
+        const photo=slot.querySelector('img'),canvas=slot.querySelector('canvas');
+        if(!photo.complete || !photo.naturalWidth) return;
+        if(!surfaces.has(photo)) surfaces.set(photo,makeJarSurface(photo,canvas));
+        const draw=surfaces.get(photo);
+        if(draw) {draw(direction*phase*28);slot.classList.add('has-surface')}
+      });
+    }
+    function schedule() {
+      if(!disposed && visible && !document.hidden && !props.paused && !frame) frame=requestAnimationFrame(paint);
+    }
+    Vue.onMounted(()=>{
+      if(!window.IntersectionObserver) return;
+      observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()});
+      observer.observe(stage.value);
+      window.addEventListener('scroll',schedule,{passive:true});
+      window.addEventListener('resize',schedule,{passive:true});
+      document.addEventListener('visibilitychange',schedule);
+    });
+    Vue.watch(()=>props.paused,schedule,{flush:'post'});
+    Vue.watch(()=>props.products.map(p=>p.id+'|'+p.image).join(','),()=>{surfaces.clear();schedule()},{flush:'post'});
+    Vue.onBeforeUnmount(()=>{
+      disposed=true;cancelAnimationFrame(frame);observer?.disconnect();surfaces.clear();
+      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
+      document.removeEventListener('visibilitychange',schedule);
+    });
+    return {stage,schedule};
+  },
+  template:`<nav class="jar-stage" ref="stage" aria-label="Explorar productos de la tienda" :class="{'is-still':paused}">
+    <a v-for="p in products" class="jar-slot" :key="p.id+'|'+p.image" :href="'#/producto/'+p.id" :aria-label="'Ver '+p.name">
+      <span class="jar-shadow" aria-hidden="true"></span>
+      <span class="jar-float"><span class="jar-body"><img :src="p.image" alt="" @load="schedule" decoding="async"><canvas aria-hidden="true"></canvas></span></span>
+      <span class="jar-caption" aria-hidden="true">{{p.name}}</span>
+    </a>
+  </nav>`
+};
