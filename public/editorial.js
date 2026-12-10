@@ -22,40 +22,43 @@ const AtlasFilm={
   },
   template:'<video class="atlas-film" :class="{framed:playingFrame}" ref="video" muted loop playsinline preload="none" aria-hidden="true" :poster="poster" @loadeddata="playingFrame=true"></video>'
 };
+const CampaignMedia={
+  props:{slotName:String,media:Object,paused:Boolean},components:{AtlasFilm},
+  setup(props){
+    const view=Vue.computed(()=>{
+      if(props.media&&props.media.kind!=='default')return props.media;
+      return props.slotName==='home'
+        ?{kind:'video',url:'/film/movimiento.mp4',mobile:'/film/movimiento-movil.mp4',poster:'/film/movimiento.webp',mobilePoster:'/film/movimiento-movil.webp'}
+        :{kind:'video',url:'/film/entrenamiento.mp4',poster:'/film/entrenamiento.webp'};
+    });
+    return {view};
+  },
+  template:`<div class="campaign-media"><picture><source v-if="view.mobilePoster" media="(max-width:650px)" :srcset="view.mobilePoster"><img :src="view.kind==='image'?view.url:view.poster" alt="" :loading="slotName==='home'?'eager':'lazy'"></picture><atlas-film v-if="view.kind==='video'" :key="view.url" :source="view.url" :mobile="view.mobile" :poster="view.poster" :paused="paused"></atlas-film></div>`
+};
+const clubInstagram='https://www.instagram.com/atlasclubco/';
+const clubWhatsApp=''; // The club will confirm its dedicated training number.
+const clubLink=message=>clubWhatsApp?'https://wa.me/'+clubWhatsApp+'?text='+encodeURIComponent(message):'https://ig.me/m/atlasclubco';
 const ClubJournal={
-  components:{AtlasFilm},props:{full:Boolean,paused:Boolean},setup(){return {wa}},
-  template:`<section data-stop="Atlas Club" class="club-print" :class="{'full-club':full}" aria-labelledby="club-name"><div class="club-print-inner">
-    <div class="club-art"><img src="/film/entrenamiento.webp" alt="" loading="lazy"><atlas-film source="/film/entrenamiento.mp4" poster="/film/entrenamiento.webp" :paused="paused"></atlas-film>
-    <div class="club-photo-frame" aria-hidden="true"><span class="club-signature"><i></i></span></div></div>
-    <div class="club-manifest"><div class="club-imprint"><img src="/media/symbol.webp" alt=""><span>ATLAS CLUB</span></div>
-    <component :is="full?'h1':'h2'" id="club-name">Todo empieza<br><em>entrenando.</em></component>
-    <p>Mucho antes del primer pedido, Jorge Acevedo ya acompañaba a personas a entrenar. De ese trabajo nació Atlas Club. La tienda es el siguiente paso.</p>
-    <div class="club-ctas"><a class="club-invite" v-if="!full" href="#/club"><i aria-hidden="true"><ico n="mountain"></ico></i>Conoce Atlas Club</a><a class="club-chat" :href="wa('Hola, Jorge. Vi Atlas Club y quisiera conocer tus entrenamientos.')" target="_blank" rel="noopener"><i aria-hidden="true"><ico n="whatsapp"></ico></i>Hablar con Jorge</a></div></div>
-    </div></section>`
+ components:{CampaignMedia}, props:{full:Boolean,paused:Boolean,media:Object},setup(){return {clubLink}},
+ template:`<section data-stop="Atlas Club" class="club-feature" aria-labelledby="club-name"><div class="wrap club-feature-layout"><div class="club-feature-copy"><span class="brand-kicker"><i></i>Atlas Club</span><component :is="full?'h1':'h2'" id="club-name">Donde comienza la evolución</component><p>Atlas Club nace de una visión: acompañar a las personas en su proceso de entrenamiento, ayudándolas a construir hábitos, desarrollar su potencial y alcanzar nuevas metas.</p><p>Hoy seguimos impulsando esa filosofía a través de nuestros programas de entrenamiento online y presencial.</p><div class="feature-actions"><a v-if="!full" class="action-black" href="#/club">Conoce Atlas Club</a><a class="action-outline" :href="clubLink('Hola, quiero conocer los programas de entrenamiento de Atlas Club.')" target="_blank" rel="noopener"><ico n="chat"></ico>Hablar con Atlas Club</a></div></div><div class="club-feature-art"><campaign-media slot-name="club" :media="media" :paused="paused"></campaign-media><img class="club-stamp" src="/media/symbol.webp" alt=""></div></div></section>`
 };
 const ClubTraining={
-  setup(){
-    const paths=[
-      {name:'Empezar a entrenar',icon:'run',photo:'/film/club-sesion.webp',text:'¿Es tu primera vez? Cuéntale a Jorge dónde te gustaría entrenar y qué tiempo tienes en la semana.',message:'Hola, Jorge. Quiero empezar a entrenar. ¿Hablamos de cómo dar el primer paso?'},
-      {name:'Retomar mi ritmo',icon:'timer',photo:'/film/club-preparacion.webp',text:'Si llevas un tiempo sin entrenar, el punto de partida es tu vida de hoy. Habla de lo que disfrutabas y de lo que ha cambiado.',message:'Hola, Jorge. Quiero volver a entrenar después de una pausa. ¿Podemos hablar de mi rutina?'},
-      {name:'Trabajar mi fuerza',icon:'proteinas',photo:'/film/entrenamiento.webp',text:'Ya tienes una rutina. Cuéntale qué ejercicios disfrutas, cuáles te cuestan y qué quieres trabajar en tu próxima etapa.',message:'Hola, Jorge. Ya entreno y quiero trabajar mi fuerza. Me gustaría contarte lo que estoy haciendo.'}
-    ];
-    return {paths,wa};
-  },
-  template:`<section class="club-training" data-stop="Tu entrenamiento" aria-labelledby="training-title"><div class="wrap">
-    <header class="training-title"><div><span class="eyebrow">ENTRENAMIENTO CON JORGE ACEVEDO</span><h2 id="training-title">¿Qué te <em>mueve?</em></h2></div><p>Elige lo que más se parece a tu momento y conversa con Jorge por WhatsApp.</p></header>
-    <div class="training-paths"><a v-for="path in paths" :key="path.name" :href="wa(path.message)" target="_blank" rel="noopener">
-    <div class="training-image"><img :src="path.photo" alt="" loading="lazy"><span class="training-lanes" aria-hidden="true"></span><i><ico :n="path.icon"></ico></i></div>
-    <div class="training-note"><h3>{{path.name}}</h3><p>{{path.text}}</p><span><ico n="whatsapp"></ico>Hablar con Jorge</span></div></a></div>
-    </div></section>`
+ setup(){return {clubLink,clubInstagram,paths:[
+ {name:'Empezar a entrenar',icon:'run',photo:'/film/club-sesion.webp',text:'Es tu primera vez o quieres comenzar un nuevo proceso. Cuéntanos tus objetivos y te ayudaremos a encontrar el punto de partida.',message:'Hola, quiero empezar a entrenar con Atlas Club.'},
+ {name:'Retomar mi ritmo',icon:'timer',photo:'/film/club-preparacion.webp',text:'¿Llevas tiempo sin entrenar? Cuéntanos cómo ha sido tu proceso y qué te gustaría recuperar o mejorar.',message:'Hola, quiero retomar mi entrenamiento.'},
+ {name:'Trabajar mi fuerza',icon:'proteinas',photo:'/film/entrenamiento.webp',text:'Ya tienes una rutina y quieres avanzar. Cuéntanos tus objetivos y qué aspectos deseas fortalecer.',message:'Hola, quiero conocer los planes para trabajar mi fuerza.'}]}},
+ template:`<section class="club-training" data-stop="Tu entrenamiento" aria-labelledby="training-title"><div class="wrap">
+ <header class="training-title"><div><span class="brand-kicker"><i></i>Atlas Club · Entrenamiento</span><h2 id="training-title">¿Qué te mueve?</h2></div><p>Elige el punto en el que te encuentras y descubre cómo podemos acompañarte en tu proceso de entrenamiento.</p></header>
+ <div class="training-paths"><a v-for="path in paths" :key="path.name" :href="clubLink(path.message)" target="_blank" rel="noopener"><div class="training-image"><img :src="path.photo" alt="" loading="lazy"><i><ico :n="path.icon"></ico></i></div><div class="training-note"><h3>{{path.name}}</h3><p>{{path.text}}</p><span><ico n="chat"></ico>Hablar con Atlas Club</span></div></a></div>
+ <a class="club-community" :href="clubInstagram" target="_blank" rel="noopener"><ico n="instagram"></ico><div><h3>Conoce nuestra comunidad</h3><p>Descubre nuestro día a día, entrenamientos y novedades de Atlas Club.</p></div><strong>@atlasclubco</strong></a></div></section>`
 };
 const helpTopics=[
-  {tag:'El pedido',icon:'bag',question:'¿Cómo confirmo mi pedido?',answer:'Elige tus productos y completa los datos de entrega en el carrito. Al abrir WhatsApp, revisa el resumen y pulsa enviar. Atlas te responderá para acordar el pago.',action:'Explorar la tienda',href:'#/tienda'},
-  {tag:'El envío',icon:'shipping',question:'¿Cuánto cuesta el envío a mi ciudad?',answer:'El valor y el plazo dependen del municipio y la dirección. Atlas confirma la cobertura y el costo de entrega contigo antes del pago.',action:'Consultar mi envío',contact:'Hola, Atlas Market. Quisiera consultar el costo y el tiempo de envío a mi municipio.'},
-  {tag:'La cotización',icon:'ticket',question:'¿Puedo incluir un producto por cotizar?',answer:'Sí. Elige sabor y cantidad, y agrégalo junto con los demás productos. En el mensaje aparecerá por separado lo que ya tiene precio y lo que Atlas debe cotizar.',action:'Pedir una cotización',contact:'Hola, Atlas Market. Quisiera cotizar una presentación de la tienda.'}
+ {tag:'El pedido',icon:'bag',question:'¿Cómo realizo mi pedido?',answer:'Selecciona los productos que deseas, agrégalos al carrito y continúa con la opción de finalizar compra. Serás dirigido a WhatsApp con el resumen de tu pedido para que podamos ayudarte a completar el proceso.',action:'Explorar la tienda',href:'#/tienda'},
+ {tag:'La confirmación',icon:'shield',question:'¿Cuándo queda confirmado mi pedido?',answer:'Una vez recibamos tu solicitud por WhatsApp, verificaremos la disponibilidad de los productos, los costos de envío y los datos de entrega. El pedido quedará confirmado cuando Atlas Market valide contigo los detalles y el pago.',action:'Consultar mi pedido',contact:'Hola, quiero consultar la confirmación de mi pedido.'},
+ {tag:'El envío',icon:'shipping',question:'¿Cuánto cuesta el envío?',answer:'El costo del envío depende de la ciudad y las características del pedido. Escríbenos por WhatsApp para consultar el valor y el tiempo estimado de entrega.',action:'Consultar mi envío',contact:'Hola, quisiera consultar el costo y tiempo de envío a mi municipio.'}
 ];
-const OrderDesk={setup(){const opened=Vue.ref(-1);return {opened,topics:helpTopics,wa}},
- template:`<section data-stop="Preguntas" class="service-desk"><div class="wrap desk-inner"><div class="desk-title"><span class="desk-mark" aria-hidden="true">↙</span><div><span class="eyebrow">PREGUNTAS FRECUENTES</span><h2>Antes de <em>pedir.</em></h2></div></div>
+const OrderDesk={setup(){const opened=Vue.ref(-1);const shipping=()=>{opened.value=2};Vue.onMounted(()=>window.addEventListener("atlas:show-shipping",shipping));Vue.onUnmounted(()=>window.removeEventListener("atlas:show-shipping",shipping));return {opened,topics:helpTopics,wa}},
+ template:`<section id="preguntas" data-stop="Preguntas" class="service-desk"><div class="wrap desk-inner"><div class="desk-title"><span class="desk-mark" aria-hidden="true">↙</span><div><span class="eyebrow">PREGUNTAS FRECUENTES</span><h2>Antes de comprar</h2></div></div>
   <div class="help-tickets"><article v-for="(t,i) in topics" :class="{unfolded:opened===i}">
   <button :aria-expanded="opened===i" :aria-controls="'answer-'+i" @click="opened=opened===i?-1:i"><span class="ticket-tag"><ico :n="t.icon"></ico>{{t.tag}}<b aria-hidden="true">{{opened===i?'−':'+'}}</b></span><strong>{{t.question}}</strong></button>
   <div class="ticket-answer" :id="'answer-'+i" :inert="opened!==i" :aria-hidden="opened!==i"><div><p>{{t.answer}}</p><a :href="t.href||wa(t.contact)" :target="t.href?null:'_blank'" rel="noopener">{{t.action}}</a></div></div></article></div></div></section>`

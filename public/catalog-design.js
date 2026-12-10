@@ -64,7 +64,7 @@ const SectionCompass={
 const SiteNavigation={
   props:{active:String,mobile:Boolean},emits:['home','collections','navigate'],
   setup(props){
-    const items=[{id:'home',label:'Inicio',href:'#/',icon:'mountain'},{id:'shop',label:'Tienda',href:'#/tienda',icon:'bag'},{id:'collections',label:'Colecciones',icon:'grid'},{id:'club',label:'Atlas Club',href:'#/club',icon:'proteinas'}];
+    const items=[{id:'home',label:'Inicio',href:'#/',icon:'mountain'},{id:'shop',label:'Tienda',href:'#/tienda',icon:'bag'},{id:'collections',label:'Categorías',icon:'grid'},{id:'about',label:'Quiénes somos',href:'#/quienes-somos',icon:'mountain'},{id:'club',label:'Atlas Club',href:'#/club',icon:'proteinas'}];
     const hover=Vue.ref(-1),keyboard=Vue.ref(-1);
     const highlighted=Vue.computed(()=>hover.value>=0?hover.value:keyboard.value>=0?keyboard.value:items.findIndex(i=>i.id===props.active));
     return {items,hover,keyboard,highlighted};
