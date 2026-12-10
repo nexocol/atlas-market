@@ -48,6 +48,8 @@ function validateCatalog(data) {
   const collections=unique(data.collections);unique(data.products);
   for(const c of data.collections){stringField(c.name,100);if(!['active','soon'].includes(c.status))reject('Estado no válido.')}
   for(const p of data.products){stringField(p.name,140);stringField(p.brand,100,false);stringField(p.description,2200,false);if(p.details)stringField(p.details,1800);if(p.preparation)stringField(p.preparation,900);if(p.benefits)stringField(p.benefits,1000);if(p.audience)stringField(p.audience,1000);photo(p.image);photo(p.back);if(!collections.has(p.collection)||!Array.isArray(p.variants)||!p.variants.length||p.variants.length>70)reject('Cada producto necesita colección y presentación.');unique(p.variants);
+    if(p.reviewCount!=null&&p.reviewCount!==''&&(!Number.isSafeInteger(p.reviewCount)||p.reviewCount<0))reject('Revisa el número de reseñas.');
+    if((p.reviewCount>0||p.stars)&&(!Number.isFinite(p.stars)||p.stars<1||p.stars>5||!p.reviewCount))reject('Indica el promedio de estrellas y el número de reseñas reales.');
     if(p.gallery!==undefined){
       if(!Array.isArray(p.gallery)||p.gallery.length>12)reject('La galería admite hasta 12 fotos.');
       for(const image of p.gallery){
@@ -73,12 +75,13 @@ async function catalogState(db){
     }
     if(product.gallery===undefined)product.gallery=campaignGallery(product.id);
   }
-  return {revision:row?.revision||0,data};
+  return {revision:row?.revision||0,data,media:await campaignState(db)};
 }
 async function api(req,env,path) {
   const db=env.DB,method=req.method;
-  if(method!=='GET'&&req.headers.get('origin')!==new URL(req.url).origin)reject('Origen no válido.',403);
+  if(!['GET','HEAD'].includes(method)&&req.headers.get('origin')!==new URL(req.url).origin)reject('Origen no válido.',403);
   if(path==='/api/catalog'&&method==='GET')return json(await catalogState(db));
+  if(path.startsWith('/api/media/')&&['GET','HEAD'].includes(method))return serveCampaign(req,db,path);
   if(path.startsWith('/api/photos/')&&method==='GET'){
     const item=await db.prepare('SELECT data FROM pictures WHERE id=?').bind(path.split('/').pop()).first();
     if(!item)reject('Imagen no encontrada.',404);
@@ -89,6 +92,7 @@ async function api(req,env,path) {
   if(path==='/api/session'&&method==='GET')return json({configured:!!admin,username:user?.username||null});
   if(method!=='POST')reject('Ruta no disponible.',404);
   if(!['/api/login','/api/setup'].includes(path)&&!user)reject('Inicia sesión para continuar.',401);
+  if(path.startsWith('/api/media/'))return saveCampaign(req,db,path.slice('/api/media/'.length));
   if(path==='/api/upload'){
     if(req.headers.get('content-type')!=='image/webp')reject('Sube una foto WebP.');
     const bytes=new Uint8Array(await req.arrayBuffer());
