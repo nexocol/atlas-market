@@ -95,7 +95,7 @@ const CookieNotice = {
   template:`<section v-if="visible" ref="notice" class="consent-card" aria-labelledby="cookie-heading" @keydown.esc="settings && back()">
     <div class="consent-heading"><span class="consent-mark" aria-hidden="true"></span><h2 id="cookie-heading" ref="heading" tabindex="-1">{{settings?'Tus preferencias de cookies':'Tu privacidad en Atlas'}}</h2></div>
     <template v-if="!settings">
-      <p>Puedes seguir explorando la tienda. Al aceptar, autorizas a Atlas a medir visitas y clics y a usar píxeles publicitarios para medir campañas y personalizar anuncios.</p>
+      <p>Al aceptar, autorizas el uso de cookies para obtener métricas de la tienda y de sus campañas.</p>
       <div class="consent-actions consent-initial"><button class="consent-option accept" @click="save(true,true)">Aceptar todas</button></div>
     </template>
     <template v-else>
