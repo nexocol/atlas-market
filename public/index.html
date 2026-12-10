@@ -3,7 +3,7 @@
 <title>Atlas Market by Atlas Club | Tienda deportiva</title>
 <meta name="description" content="La tienda deportiva de Atlas Club. Explora productos de entrenamiento, elige tu presentación y arma tu pedido por WhatsApp.">
 <meta property="og:title" content="Atlas Market by Atlas Club · Tienda deportiva"><meta property="og:description" content="La evolución nunca termina. Conoce la línea deportiva de Atlas Club."><meta property="og:type" content="website"><meta property="og:image" content="https://atlas-market.nexocolmj.workers.dev/campaign/compartir.jpg">
-<meta property="og:url" content="https://atlas-market.nexocolmj.workers.dev/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f5f4"><link rel="icon" href="/media/symbol.webp"><link rel="preload" as="font" type="font/woff2" href="/fonts/atlas-display.woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market.css"><link rel="stylesheet" href="/field.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/catalog-design.css"><link rel="stylesheet" href="/consent.css"><link rel="stylesheet" href="/brand.css?v=categorias-3">
+<meta property="og:url" content="https://atlas-market.nexocolmj.workers.dev/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f5f4"><link rel="icon" href="/media/symbol.webp"><link rel="preload" as="font" type="font/woff2" href="/fonts/atlas-display.woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/market.css"><link rel="stylesheet" href="/field.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/catalog-design.css"><link rel="stylesheet" href="/consent.css"><link rel="stylesheet" href="/brand.css?v=historia-1">
 <script>
 try {
   const home = ['', '#', '#/'].includes(location.hash);
@@ -36,7 +36,7 @@ try {
 <div id="app" v-cloak>
 <header class="top"><div class="top-inner wrap">
 <a class="identity" href="#/" aria-label="Atlas Market, inicio" @click="goHome"><img src="/media/symbol.webp" alt=""><img class="brand-name" src="/media/header-wordmark.webp" alt=""></a>
-<site-navigation :active="activeNav" @home="goHome" @collections="goCollections"></site-navigation>
+<site-navigation @click="revisitAbout" :active="activeNav" @home="goHome" @collections="goCollections"></site-navigation>
 <div class="nav-actions"><button class="icon-btn search-btn" aria-label="Buscar productos" @click="openSearch"><ico n="search"></ico></button><button class="bag-btn" @click="openBag" :aria-label="'Abrir carrito, '+count+(count===1?' unidad':' unidades')"><ico n="bag"></ico><span class="bag-label">Carrito</span><b :key="count">{{count}}</b></button><button class="icon-btn mobile-menu" @click="show('menu')" aria-label="Abrir menú"><ico n="menu"></ico></button></div>
 </div><section-compass :key="route+routeId" :ready="isReady" :paused="paused"></section-compass></header>
 <main id="contenido" tabindex="-1">
@@ -100,30 +100,32 @@ try {
 <brand-ribbon :items="brandItems" :paused="paused"></brand-ribbon>
 <section v-if="related.length" data-stop="Relacionados" class="related"><div class="section-line"><h2>También te puede <em>interesar.</em></h2><a class="textlink" href="#/tienda">Ver tienda ↗</a></div><product-grid :products="related" :favorites="favorites" @save="saveFavorite" @open="goProduct" @quick="quickAdd"></product-grid></section>
 </section>
-<div v-else-if="route==='about'" class="about-market">
+<div v-else-if="route==='about'" :key="'about-'+aboutVisit" class="about-market">
   <div class="wrap"><div class="crumb"><a href="#/">Inicio</a><span>/</span>Quiénes somos</div>
     <header class="identity-banner" data-stop="Quiénes somos">
       <picture><source media="(max-width:600px)" srcset="/campaign/start-small.webp"><img src="/campaign/start.webp" alt="" fetchpriority="high"></picture>
-      <div class="identity-caption" v-reveal><i class="brand-rule" aria-hidden="true"></i><h1>¿Quiénes somos?</h1>
+      <div class="identity-caption"><i class="brand-rule" aria-hidden="true"></i><h1>¿Quiénes somos?</h1>
         <p>Cada disciplina, cada objetivo y cada persona tienen un lugar en Atlas Market.</p></div>
     </header>
     <section class="identity-origin" data-stop="Nuestro origen" aria-labelledby="origin-title">
-      <figure v-reveal class="identity-portrait"><img src="/campaign/club.webp" alt="Deportista ajustando sus cordones antes de entrenar" loading="lazy">
-        <figcaption>Pasión por el <em>deporte.</em></figcaption></figure>
-      <div class="identity-story" v-reveal="80"><h2 id="origin-title">Del club a la tienda</h2>
+      <div class="identity-intro" v-reveal="150"><h2 id="origin-title">Del club a la tienda</h2>
         <p>Somos una tienda deportiva en línea, creada como una extensión de Atlas Club, con el propósito de acercar a las personas a productos que acompañen sus actividades, necesidades y objetivos deportivos.</p>
-        <details><summary>A quién acompañamos <i aria-hidden="true"></i></summary>
-          <p>Nacemos con una visión amplia del mundo deportivo. Queremos ser un espacio donde deportistas, aficionados y personas apasionadas por la actividad física encuentren productos que contribuyan a disfrutar, desarrollar y potenciar su experiencia deportiva.</p></details>
-        <details><summary>Qué encuentras en Atlas Market <i aria-hidden="true"></i></summary>
-          <p>Nuestra oferta contempla diferentes categorías, desde suplementación deportiva, nutrición e hidratación hasta accesorios, implementos y artículos para distintas disciplinas.</p></details>
+      </div>
+      <figure v-reveal="85" class="identity-portrait"><img src="/campaign/club.webp" alt="Deportista ajustando sus cordones antes de entrenar" loading="lazy">
+        <figcaption>Pasión por el <em>deporte.</em></figcaption></figure>
+      <div class="identity-questions" v-reveal="225">
+        <details v-disclose><summary>A quién acompañamos <i aria-hidden="true"></i></summary>
+          <div class="identity-answer"><div><p>Nacemos con una visión amplia del mundo deportivo. Queremos ser un espacio donde deportistas, aficionados y personas apasionadas por la actividad física encuentren productos que contribuyan a disfrutar, desarrollar y potenciar su experiencia deportiva.</p></div></div></details>
+        <details v-disclose><summary>Qué encuentras en Atlas Market <i aria-hidden="true"></i></summary>
+          <div class="identity-answer"><div><p>Nuestra oferta contempla diferentes categorías, desde suplementación deportiva, nutrición e hidratación hasta accesorios, implementos y artículos para distintas disciplinas.</p></div></div></details>
       </div>
     </section>
     <div class="about-pillars" data-stop="Esencia y visión">
-      <article v-reveal><details><summary><ico n="mountain"></ico><h2>Nuestra esencia</h2><i aria-hidden="true"></i></summary>
-        <p>En Atlas Market creemos que el deporte va mucho más allá de una disciplina. Es pasión, esfuerzo, superación y una forma de vivir.</p>
-        <p>Nos inspira la diversidad del deporte y todo lo que representa. Sabemos que cada persona tiene sus propios objetivos, retos y maneras de vivirlo. Por eso, queremos construir una tienda que evolucione junto con las necesidades de quienes encuentran en el deporte una parte importante de sus vidas.</p></details></article>
-      <article v-reveal="70"><details><summary><ico n="run"></ico><h2>Nuestra visión</h2><i aria-hidden="true"></i></summary>
-        <p>Convertirnos en una tienda deportiva de referencia en Colombia, reconocida por la variedad de nuestros productos, la confianza de nuestros clientes y nuestro compromiso con el crecimiento del mundo deportivo.</p></details></article>
+      <article v-reveal><details v-disclose><summary><ico n="mountain"></ico><h2>Nuestra esencia</h2><i aria-hidden="true"></i></summary>
+        <div class="identity-answer"><div><p>En Atlas Market creemos que el deporte va mucho más allá de una disciplina. Es pasión, esfuerzo, superación y una forma de vivir.</p>
+        <p>Nos inspira la diversidad del deporte y todo lo que representa. Sabemos que cada persona tiene sus propios objetivos, retos y maneras de vivirlo. Por eso, queremos construir una tienda que evolucione junto con las necesidades de quienes encuentran en el deporte una parte importante de sus vidas.</p></div></div></details></article>
+      <article v-reveal="70"><details v-disclose><summary><ico n="run"></ico><h2>Nuestra visión</h2><i aria-hidden="true"></i></summary>
+        <div class="identity-answer"><div><p>Convertirnos en una tienda deportiva de referencia en Colombia, reconocida por la variedad de nuestros productos, la confianza de nuestros clientes y nuestro compromiso con el crecimiento del mundo deportivo.</p></div></div></details></article>
     </div><a class="action-black" href="#/tienda"><ico n="bag"></ico>Explorar la tienda</a>
   </div>
 </div>
@@ -134,7 +136,7 @@ try {
 </main>
 <footer class="market-footer"><div class="wrap">
 <div class="footer-top"><div class="footer-brand"><a href="#/" aria-label="Atlas Market, inicio"><img src="/media/symbol.webp" alt=""><strong>ATLAS MARKET</strong><small>by Atlas Club</small></a></div>
-<div class="footer-nav"><h2>Explora</h2><a href="#/">Inicio</a><a href="#/tienda">Tienda</a><a href="#/?ir=categorias" @click="repeatJump">Categorías</a><a href="#/quienes-somos">Quiénes somos</a><a href="#/club">Atlas Club</a></div>
+<div class="footer-nav"><h2>Explora</h2><a href="#/">Inicio</a><a href="#/tienda">Tienda</a><a href="#/?ir=categorias" @click="repeatJump">Categorías</a><a href="#/quienes-somos" @click="revisitAbout">Quiénes somos</a><a href="#/club">Atlas Club</a></div>
 <div class="footer-nav"><h2>Información</h2><a href="#/tienda?ir=como-comprar" @click="repeatJump">Cómo comprar</a><a href="#/?ir=envios" @click="repeatJump">Envíos y entregas</a><a href="#/?ir=preguntas" @click="repeatJump">Preguntas frecuentes</a><a href="#/legal/terminos">Términos y condiciones</a></div>
 <div class="footer-nav footer-contact"><h2>Contacto</h2><a :href="wa()" target="_blank" rel="noopener"><ico n="whatsapp"></ico>WhatsApp</a><a href="https://www.instagram.com/atlasclubmarket/" target="_blank" rel="noopener"><ico n="instagram"></ico>@atlasclubmarket</a><span class="social-pending">Facebook <small>Próximamente</small></span><span class="social-pending">TikTok <small>Próximamente</small></span></div></div>
 <nav class="policy-nav" aria-label="Políticas de la tienda"><a href="#/legal/terminos">Términos y condiciones</a><a href="#/legal/privacidad">Política de privacidad</a><a href="#/legal/cookies">Cookies y almacenamiento</a><button class="consent-link" type="button" @click="cookieNotice.configure($event)">Preferencias de cookies</button><a href="https://www.sic.gov.co/" rel="noopener" target="_blank">Protección al consumidor</a></nav><div class="footer-end"><span>© 2026 Atlas Market by Atlas Club. Todos los derechos reservados.</span><button @click="backToTop">Volver arriba ↑</button></div></div></footer>
@@ -146,7 +148,7 @@ try {
 <a class="contact-ig" :href="route==='club'?'https://www.instagram.com/atlasclubco/':'https://www.instagram.com/atlasclubmarket/'" rel="noopener" target="_blank"><span>Instagram</span><i><ico n="instagram"></ico></i></a></div></div>
 <transition name="fade"><div v-if="panel" class="shade" @click.self="close"><section class="drawer" :class="{lightbox:panel==='zoom'}" role="dialog" aria-modal="true" :aria-label="panelTitle" ref="dialog" tabindex="-1" @keydown="trap">
 <div class="drawer-top"><h2>{{panelTitle}}<span>.</span></h2><button class="icon-btn" @click="close" aria-label="Cerrar"><ico n="x"></ico></button></div>
-<template v-if="panel==='menu'"><site-navigation mobile :active="activeNav" @home="close();goHome()" @collections="goCollections" @navigate="close"></site-navigation></template>
+<template v-if="panel==='menu'"><site-navigation mobile @click="revisitAbout" :active="activeNav" @home="close();goHome()" @collections="goCollections" @navigate="close"></site-navigation></template>
 <template v-if="panel==='search'"><label class="search-input"><ico n="search"></ico><input type="search" v-model="query" placeholder="Producto, marca, tamaño o sabor" aria-label="Buscar en la tienda" ref="searchInput"></label><div class="search-results"><button v-for="p in searchResults" @click="goProduct(p.id)"><img :src="p.image||'/media/symbol.webp'" alt=""><span><small>{{p.brand}}</small><strong>{{p.name}}</strong></span><ico n="chev"></ico></button><div v-if="!searchResults.length" class="search-empty"><p>Sin resultados para «{{query}}».</p><button class="textlink" @click="query='';searchInput?.focus()">Ver todo el catálogo →</button></div></div></template>
 <template v-if="panel==='zoom'"><img class="zoomed" :src="shownPhoto" :alt="photoCaption"><div class="zoom-navigation"><button aria-label="Foto anterior ampliada" @click="advancePhoto(-1)">←</button><span>{{photoCaption}} · {{photoIndex+1}} / {{galleryItems.length}}</span><button aria-label="Foto siguiente ampliada" @click="advancePhoto(1)">→</button></div></template>
 <template v-if="panel==='variants' && pendingProduct"><div class="quick-choose"><img :src="pendingProduct.image" alt=""><h3>{{pendingProduct.name}}</h3><label>Presentación y sabor<select v-model="quickVariant"><option v-for="v in pendingProduct.variants" :value="v.id">{{v.name}} · {{price(v.price)}}</option></select></label><button class="action-black" @click="confirmQuick"><ico n="bag"></ico>Agregar al carrito</button></div></template>
@@ -155,4 +157,4 @@ try {
 <template v-if="panel==='checkout'"><button class="back" @click="directPick?close():show('cart')">{{directPick?'← Volver al producto':'← Editar carrito'}}</button><div class="review"><h3>Tu pedido</h3><div v-for="l in purchaseLines" :key="l.key"><span><b>{{l.qty}} × {{l.p.name}}</b><small>{{l.v.name}}</small></span><strong>{{l.v.price==null?'Por cotizar':money(l.v.price*l.qty)}}</strong></div></div><form class="order-form" @submit.prevent="checkout"><p>¿Dónde entregamos tu pedido? Atlas confirmará contigo el envío y la forma de pago.</p><label>Nombre completo<input required maxlength="100" autocomplete="name" v-model.trim="buyer.name"></label><label>Ciudad o municipio<input required maxlength="100" autocomplete="address-level2" v-model.trim="buyer.city"></label><label>Dirección de entrega<input required maxlength="180" autocomplete="street-address" v-model.trim="buyer.address"></label><label>Indicaciones de entrega <small>(opcional)</small><textarea maxlength="200" rows="2" v-model.trim="buyer.note"></textarea></label><div class="order-total">{{purchaseCount}} {{purchaseCount===1?'unidad':'unidades'}} · {{purchasePriced?money(purchaseTotal):'Precio por cotizar'}}<small v-if="purchasePending&&purchasePriced"> + productos por cotizar</small></div><p class="order-privacy">Al continuar autorizas el uso de estos datos para gestionar tu pedido. <a href="#/legal/privacidad" target="_blank" rel="noopener">Política de privacidad ↗</a></p><button class="solid wide" :disabled="checking"><ico n="whatsapp"></ico>{{checking?'Verificando pedido…':'Finalizar pedido por WhatsApp'}}</button><p class="muted">WhatsApp abrirá el mensaje listo para que lo revises y lo envíes.</p><p v-if="checkoutError" class="error" role="alert">{{checkoutError}}</p></form></template>
 </section></div></transition>
 <div class="sr-only" role="status" aria-live="polite">{{announcement}}</div>
-</div><noscript>Activa JavaScript para explorar la tienda. También puedes contactar a Atlas Market al +57 301 466 7381.</noscript><script src="/vendor/vue-3.5.13.min.js"></script><script src="/order.js"></script><script src="/policies.js"></script><script src="/editorial.js?v=categorias-4"></script><script src="/catalog-design.js"></script><script src="/consent.js"></script><script src="/app.js?v=recorrido-2"></script></body></html>
+</div><noscript>Activa JavaScript para explorar la tienda. También puedes contactar a Atlas Market al +57 301 466 7381.</noscript><script src="/vendor/vue-3.5.13.min.js"></script><script src="/order.js"></script><script src="/policies.js"></script><script src="/editorial.js?v=categorias-4"></script><script src="/catalog-design.js"></script><script src="/consent.js"></script><script src="/app.js?v=historia-1"></script></body></html>
