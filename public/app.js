@@ -97,7 +97,7 @@ const disclose = {
  unmounted(el) { el.atlasStopDisclosure?.(); }
 };
 CategoryCarousel.components={Ico:Icon};
-createApp({directives:{reveal,disclose,atlasMark,coverType},components:{JarStage,CategoryCarousel,CookieNotice,CampaignMedia,Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,ClubTraining,OrderDesk,SectionCompass,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
+createApp({directives:{reveal,disclose,atlasMark,coverType},components:{FeaturedFlight,JarStage,CategoryCarousel,CookieNotice,CampaignMedia,Ico:Icon,ProductGrid:Grid,AtlasFilm,ClubJournal,ClubTraining,OrderDesk,SectionCompass,SiteNavigation,ProductGuide,StoreRibbon,BrandRibbon},setup(){
  const collections=ref([]),products=ref([]),isReady=ref(false),loadError=ref(''),revision=ref(0);
  const route=ref('home'),routeId=ref(''),brand=ref(''),sort=ref(''),variantId=ref(''),qty=ref(1),infoView=ref(false);
  const panel=ref(''),query=ref(''),searchInput=ref(null),dialog=ref(null),returnFocus=ref(null),announcement=ref(''),cart=ref(getBasket()),checking=ref(false),checkoutError=ref('');
@@ -308,7 +308,7 @@ createApp({directives:{reveal,disclose,atlasMark,coverType},components:{JarStage
  function openSearch(){query.value='';show('search')}
  function goProduct(id){close(false);location.hash='/producto/'+id}
  function scrollDestination(){
-   const key=new URLSearchParams(location.hash.split('?')[1]).get('ir'),id={categorias:'colecciones',preguntas:'preguntas',envios:'preguntas','como-comprar':'como-comprar'}[key];
+   const key=new URLSearchParams(location.hash.split('?')[1]).get('ir'),id={destacados:'destacados',categorias:'colecciones',preguntas:'preguntas',envios:'preguntas','como-comprar':'como-comprar'}[key];
    if(!id)return;
    const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:'instant'});if(key==='envios')window.dispatchEvent(new Event('atlas:show-shipping'))}
  }
