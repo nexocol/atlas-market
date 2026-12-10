@@ -119,29 +119,38 @@ function makeJarSurface(photo,canvas) {
   try {original=ctx.getImageData(0,0,width,height)} catch {return null}
   const frame=ctx.createImageData(width,height);
   const pixels=new Uint32Array(original.data.buffer), output=new Uint32Array(frame.data.buffer);
-  const rows=[];
+  const rows=[],profiles=new Map();
   for(let y=0;y<height;y++) {
     const start=y*width;let left=0,right=width-1;
     while(left<=right && original.data[(start+left)*4+3]<100) left++;
     while(right>=left && original.data[(start+right)*4+3]<100) right--;
     if(right-left<3) continue;
-    rows.push({start,left,right,radius:(right-left)/2,center:(left+right)/2});
+    const span=right-left;
+    if(!profiles.has(span)) {
+      const normals=Float32Array.from({length:span+1},(_,x)=>2*x/span-1);
+      const depths=normals.map(x=>Math.sqrt(Math.max(0,1-x*x)));
+      profiles.set(span,{span,normals,depths,offsets:new Uint16Array(span+1)});
+    }
+    rows.push({start:start+left,offsets:profiles.get(span).offsets});
   }
-  // Look up the cylindrical depth once; scrolling only samples the photographed face.
-  const depth=Float32Array.from({length:1025},(_,i)=>Math.sqrt(Math.max(0,1-(i/512-1)**2)));
   let lastAngle=null;
   return angle=>{
     const yaw=Math.round(angle*1.25)/1.25;
     if (lastAngle===yaw) return;
     lastAngle=yaw;
-    const rad=yaw*Math.PI/180, cosine=Math.cos(rad), sine=Math.sin(rad);
-    for(const {start,left,right,center,radius} of rows) {
-      for(let x=left;x<=right;x++) {
-        const normal=(x-center)/radius, z=depth[Math.round((normal+1)*512)];
-        const sourceNormal=z*cosine+normal*sine>0 ? normal*cosine-z*sine : Math.sign(normal);
-        const sx=Math.max(left,Math.min(right,Math.round(center+sourceNormal*radius)));
-        const index=start+x;
-        output[index]=(pixels[index]&0xff000000)|(pixels[start+sx]&0xffffff);
+    if(yaw===0) {ctx.putImageData(original,0,0);return}
+    const rad=yaw*Math.PI/180,cosine=Math.cos(rad),sine=Math.sin(rad);
+    // Rows of equal width share the same cylindrical projection.
+    for(const {span,normals,depths,offsets} of profiles.values()) {
+      for(let x=0;x<=span;x++) {
+        const n=normals[x],z=depths[x];
+        const sample=z*cosine+n*sine>0?n*cosine-z*sine:Math.sign(n);
+        offsets[x]=Math.max(0,Math.min(span,Math.round((1+sample)*span*.5)));
+      }
+    }
+    for(const {start,offsets} of rows) {
+      for(let x=0;x<offsets.length;x++) {
+        output[start+x]=(pixels[start+x]&0xff000000)|(pixels[start+offsets[x]]&0xffffff);
       }
     }
     ctx.putImageData(frame,0,0);
@@ -224,7 +233,13 @@ const FeaturedFlight={
     const ease=v=>{const t=clamp(v);return t*t*(3-2*t)};
     let actors=[],distance=0,header=0,frame=0,sizeFrame=0,near=false,ready=false;
     let displayed=0,previousTime=0,firstSeen=null,disposed=false,resize,intersection;
+    let heldSince=0,lastWheel=0,lastDelta=0,touchOrigin=null;
+    function clearGestures() {
+      heldSince=0;touchOrigin=null;
+      document.documentElement.classList.remove('flight-native-stop');
+    }
     function leaveStage() {
+      clearGestures();
       ready=false;actors=[];firstSeen=null;previousTime=0;
       track.value?.classList.remove('has-flight','flight-landed','light-heading');
       if(list.value) list.value.inert=false;
@@ -243,8 +258,9 @@ const FeaturedFlight={
       if(!ready && track.value.getBoundingClientRect().bottom<=header) return;
       // Measure the final, untransformed card boxes rather than their entrance pose.
       track.value.classList.add('has-flight');
-      const shell=sheet.value.getBoundingClientRect();
       const room=innerHeight-header;
+      track.value.style.setProperty('--flight-room',room+'px');
+      const shell=sheet.value.getBoundingClientRect();
       const grid=list.value.querySelector('.product-grid');
       const bounds=grid.getBoundingClientRect();
       const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -281,8 +297,8 @@ const FeaturedFlight={
       actors=next;
       distance=Math.round(Math.max(840,Math.min(1880,room*(rows>1?1.58:1.95))));
       track.value.style.setProperty('--flight-distance',distance+'px');
-      track.value.style.setProperty('--flight-room',room+'px');
-      ready=true;paint(performance.now(),true);
+      const firstMeasure=!ready;
+      ready=true;paint(performance.now(),firstMeasure);
     }
     function requestMeasure(){
       if(!sizeFrame && !disposed) sizeFrame=requestAnimationFrame(()=>{sizeFrame=0;measure()});
@@ -295,17 +311,17 @@ const FeaturedFlight={
       if(approach>0 && firstSeen===null) firstSeen=time;
       const entry=firstSeen===null?0:Math.min(approach,clamp((time-firstSeen)/650));
       const dt=Math.min(80,Math.max(0,time-previousTime));
-      if(immediate || !previousTime || target===1 || rect.bottom<header) displayed=target;
-      else displayed+=(target-displayed)*(1-Math.exp(-dt/100));
+      if(immediate || !previousTime || rect.bottom<header || rect.top>=innerHeight) displayed=target;
+      else displayed+=(target-displayed)*(1-Math.exp(-dt/125));
       if(Math.abs(displayed-target)<.0008) displayed=target;
       previousTime=time;
       const progress=displayed,settle=ease((progress-.39)/.46);
       const turn=ease(progress/.66),studio=1-ease((progress-.57)/.31);
-      const cards=ease((progress-.65)/.22),photo=ease((progress-.85)/.09);
-      const landed=progress>=.945;
+      const cards=ease((progress-.65)/.22),photo=ease((progress-.84)/.065);
+      const landed=progress>=.905;
       track.value.classList.toggle('flight-landed',landed);
       track.value.classList.toggle('light-heading',studio>.88);
-      if(landed && layer.value.contains(document.activeElement)) {
+      if(landed && (layer.value.contains(document.activeElement) || document.activeElement===sheet.value.querySelector('.flight-skip'))) {
         const index=actors.findIndex(a=>a.figure===document.activeElement);
         list.value.inert=false;
         list.value.querySelectorAll('.product-link')[Math.max(0,index)]?.focus({preventScroll:true});
@@ -317,7 +333,7 @@ const FeaturedFlight={
       layer.value.inert=landed;list.value.inert=!landed;
       const css=track.value.style;
       css.setProperty('--flight-cards',cards);
-      css.setProperty('--flight-photo',progress>=.85?1:0);
+      css.setProperty('--flight-photo',ease((progress-.84)/.035));
       css.setProperty('--flight-curtain-left',((1-studio)*108-3)+'%');
       css.setProperty('--flight-curtain-right',((1-studio)*108-7)+'%');
       css.setProperty('--flight-travel',(.16+.84*progress).toFixed(3));
@@ -342,8 +358,59 @@ const FeaturedFlight={
     function schedule(){
       if(near && ready && !frame && !document.hidden) frame=requestAnimationFrame(time=>{frame=0;paint(time)});
     }
+    function landingOffset() {
+      return track.value.getBoundingClientRect().top-header+distance;
+    }
+    // Catch only the downward gesture crossing the last frame. A new gesture,
+    // a reversal, zoom, keyboard navigation and the basket all remain native.
+    function onWheel(e) {
+      const classes=document.documentElement.classList;
+      if(!near || !ready || document.body.classList.contains('locked') || e.defaultPrevented ||
+         e.ctrlKey || e.metaKey || e.shiftKey || e.deltaY<=0 || Math.abs(e.deltaX)>e.deltaY) {
+        clearGestures();return;
+      }
+      const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+      const delta=e.deltaY*unit,now=e.timeStamp,remaining=landingOffset();
+      const decaying=delta<lastDelta*.94;
+      const renewed=now-lastWheel>(decaying?480:170) || (delta>24 && lastDelta<delta*.45);
+      const tail=heldSince && Math.abs(remaining)<2 && !renewed &&
+        (now-heldSince<620 || (decaying && now-heldSince<1450));
+      lastWheel=now;lastDelta=delta;
+      // Some momentum streams become non-cancelable once native scrolling starts.
+      // Give those streams the same stop used by touch swipes.
+      if(!e.cancelable) {
+        const approaching=remaining>2 && remaining<distance+innerHeight-header;
+        const finishing=classes.contains('flight-native-stop') && !renewed && Math.abs(remaining)<2;
+        classes.toggle('flight-native-stop',approaching || finishing || Boolean(tail));
+        return;
+      }
+      if(classes.contains('flight-native-stop')) classes.remove('flight-native-stop');
+      if(tail) {e.preventDefault();return}
+      heldSince=0;
+      if(remaining<=2 || remaining>delta+1 || remaining>distance+innerHeight-header) return;
+      e.preventDefault();
+      heldSince=now;
+      window.scrollTo({top:scrollY+remaining,behavior:'instant'});
+      schedule();
+    }
+    function onTouchStart(e) {
+      clearGestures();
+      if(!ready || !near || e.touches.length!==1 || document.body.classList.contains('locked')) return;
+      const remaining=landingOffset();
+      if(remaining>2 && remaining<distance+innerHeight-header) touchOrigin={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    }
+    function onTouchMove(e) {
+      if(e.touches.length!==1) {clearGestures();return}
+      if(touchOrigin===null) return;
+      const finger=e.touches[0],travel=touchOrigin.y-finger.clientY;
+      if(Math.abs(finger.clientX-touchOrigin.x)>Math.abs(travel)+8) {touchOrigin=null;return}
+      if(Math.abs(travel)<8) return;
+      touchOrigin=null;
+      if(travel>0) document.documentElement.classList.add('flight-native-stop');
+    }
     function skip() {
-      const top=scrollY+track.value.getBoundingClientRect().top-header+distance+1;
+      clearGestures();
+      const top=scrollY+landingOffset();
       window.scrollTo({top,behavior:'instant'});
       paint(performance.now(),true);
       list.value.querySelector('.product-link')?.focus({preventScroll:true});
@@ -352,16 +419,22 @@ const FeaturedFlight={
       if(!window.IntersectionObserver || !window.ResizeObserver) return;
       intersection=new IntersectionObserver(([e])=>{
         near=e.isIntersecting;
-        if(near && !ready) measure();else if(ready) paint(performance.now(),true);
+        if(near) window.addEventListener('wheel',onWheel,{passive:false});
+        else {window.removeEventListener('wheel',onWheel);clearGestures()}
+        if(near && !ready) measure();else if(ready) paint(performance.now());
       },{rootMargin:'150px 0px'});
       intersection.observe(track.value);
+      window.addEventListener('keydown',clearGestures);
+      window.addEventListener('touchstart',onTouchStart,{passive:true});
+      window.addEventListener('touchmove',onTouchMove,{passive:true});
       resize=new ResizeObserver(requestMeasure);resize.observe(sheet.value);resize.observe(document.querySelector('.top'));
       window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',requestMeasure,{passive:true});
       document.addEventListener('visibilitychange',schedule);measure();
     });
     Vue.watch(()=>[props.paused,...props.products.map(p=>p.id+'|'+p.image)],measure,{flush:'post'});
     Vue.onBeforeUnmount(()=>{
-      disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(sizeFrame);intersection?.disconnect();resize?.disconnect();
+      disposed=true;clearGestures();cancelAnimationFrame(frame);cancelAnimationFrame(sizeFrame);intersection?.disconnect();resize?.disconnect();
+      window.removeEventListener('keydown',clearGestures);window.removeEventListener('wheel',onWheel);window.removeEventListener('touchstart',onTouchStart);window.removeEventListener('touchmove',onTouchMove);
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',requestMeasure);
       document.removeEventListener('visibilitychange',schedule);
     });
@@ -379,6 +452,6 @@ const FeaturedFlight={
           <template v-for="p in products" :key="p.id+'|'+p.image"><i class="flight-foot" aria-hidden="true"></i><a class="flight-jar" :href="'#/producto/'+p.id" :aria-label="'Ver '+p.name"><img :src="p.image" alt="" @load="requestMeasure" @error="requestMeasure"><canvas aria-hidden="true"></canvas></a><div class="flight-label" aria-hidden="true"><small>{{p.brand}}</small><strong>{{p.name}}</strong></div></template>
         </div>
       </div>
-    </div>
+    </div><i class="flight-landing-marker" aria-hidden="true"></i>
   </section>`
 };

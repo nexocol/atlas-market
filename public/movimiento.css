@@ -152,7 +152,7 @@
 .featured-flight {position:relative;scroll-margin-top:var(--atlas-top,96px)}
 .featured-flight .home-products {position:relative}
 .flight-heading {min-height:44px}
-.flight-studio,.featured-flight .flight-skip {display:none}
+.flight-studio,.flight-landing-marker,.featured-flight .flight-skip {display:none}
 .flight-layer {position:absolute;inset:0;visibility:hidden;pointer-events:none}
 .flight-jar {position:absolute;top:0;left:0;display:block;transform-origin:center}
 .flight-jar img {position:absolute;width:1px;height:1px;opacity:0}
@@ -165,6 +165,9 @@
 .flight-label strong {margin:5px auto 0;max-width:24ch;font:550 clamp(.82rem,1.1vw,1.16rem)/1.18 AtlasText,Arial,sans-serif;text-wrap:balance}
 @media(prefers-reduced-motion:no-preference) {
   .featured-flight.has-flight::after {content:"";display:block;height:var(--flight-distance)}
+  .has-flight .home-products {min-height:var(--flight-room);display:flex;flex-direction:column;justify-content:center}
+  html.flight-native-stop {scroll-snap-type:y proximity;scroll-padding-top:var(--atlas-top,96px)}
+  .flight-native-stop .has-flight .flight-landing-marker {position:absolute;display:block;inset:var(--flight-distance) auto auto 0;width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
   .has-flight .feature-pin {position:sticky;top:var(--atlas-top,96px);isolation:isolate}
   .has-flight .flight-studio {
     position:absolute;inset:0 0 auto;z-index:1;display:block;height:var(--flight-room);overflow:hidden;
@@ -186,10 +189,12 @@
   }
   .flight-lanes::after {left:45%;bottom:-51%;transform:rotate(14deg);opacity:.35}
   .has-flight .flight-studio::after {content:"";position:absolute;height:2px;bottom:0;left:0;width:100%;transform-origin:left;transform:scaleX(var(--flight-travel));background:linear-gradient(90deg,transparent,#9ccbe3 80%,#cdfaff)}
-  .has-flight .flight-heading {position:relative;z-index:3;align-items:center}
+  .has-flight .flight-heading {position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .has-flight .flight-heading :is(.textlink,.flight-skip) {grid-column:2;grid-row:1;justify-self:end}
+  .has-flight.flight-landed .flight-skip {visibility:hidden}
   .has-flight.light-heading .flight-heading h2,.has-flight.light-heading .flight-skip {color:#f6fbff}
-  .has-flight:not(.flight-landed) .flight-heading .textlink {display:none}
-  .has-flight:not(.flight-landed) .flight-skip {display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:42px;padding:4px 1px;color:inherit;font:600 .78rem/1.2 AtlasText,Arial,sans-serif}
+  .has-flight:not(.flight-landed) .flight-heading .textlink {visibility:hidden}
+  .has-flight .flight-skip {display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:42px;padding:4px 1px;color:inherit;font:600 .78rem/1.2 AtlasText,Arial,sans-serif}
   .has-flight.light-heading:not(.flight-landed) .flight-skip {color:#f6fbff}
   .flight-skip span {display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:24px;height:24px;transition:transform .18s}
   .flight-skip:is(:hover,:focus-visible) span {transform:translateY(3px)}
@@ -198,8 +203,11 @@
   .has-flight .flight-layer {z-index:2}
   .has-flight:not(.flight-landed) .quick-add,.has-flight:not(.flight-landed) .save-heart {opacity:var(--flight-cards)}
   .has-flight .featured-list .pack {animation:none!important;transform:none!important;opacity:1!important}
-  .has-flight:not(.flight-landed) .featured-list .pack img {opacity:var(--flight-photo)}
-  .has-flight:not(.flight-landed) .featured-list .pack .alternate-pack {opacity:0}
+  .has-flight .featured-list .pack .card-scene {transition:opacity .36s cubic-bezier(.22,.72,.24,1),transform .5s}
+  .has-flight:not(.flight-landed) .featured-list .pack .card-scene {opacity:0}
+  .has-flight:not(.flight-landed) .featured-list .pack img:not(.card-scene) {
+    opacity:var(--flight-photo);width:64%;height:75%;transform:none;transition:none;
+  }
   .has-flight:not(.flight-landed) .flight-layer {visibility:visible}
   .has-flight .flight-jar {pointer-events:auto;filter:drop-shadow(0 6px 5px #0c1a292b)}
   .has-flight .flight-jar:focus-visible {outline:2px solid #58b9f3;outline-offset:3px;border-radius:8px}
